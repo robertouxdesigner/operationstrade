@@ -1,0 +1,17 @@
+{
+  "description": "Número de trades e resultado de cada dia de operação, com o acumulado até ele.",
+  "langs": {
+    "query": "sql"
+  },
+  "link": "https://supabase.com/dashboard/project/oczmmocbqexpqwowevbs/editor",
+  "source": {
+    "args": {
+      "project_id": "oczmmocbqexpqwowevbs",
+      "query": "select data::text as data, count(*)::int as trades, sum(resultado)::float8 as resultado_dia, (sum(sum(resultado)) over (order by data))::float8 as acumulado from public.trades where user_id is null group by data order by data"
+    },
+    "connector": "Supabase",
+    "kind": "call",
+    "tool": "execute_sql"
+  },
+  "title": "Curva de capital diária"
+}

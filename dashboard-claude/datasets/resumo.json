@@ -1,0 +1,17 @@
+{
+  "description": "Totais e médias de todas as operações da tabela trades.",
+  "langs": {
+    "query": "sql"
+  },
+  "link": "https://supabase.com/dashboard/project/oczmmocbqexpqwowevbs/editor",
+  "source": {
+    "args": {
+      "project_id": "oczmmocbqexpqwowevbs",
+      "query": "select coalesce(sum(resultado),0)::float8 as resultado_total, count(*)::int as operacoes, round(100.0*count(*) filter (where resultado>0)/nullif(count(*),0),1)::float8 as taxa_acerto, round(sum(resultado) filter (where resultado>0)/nullif(-sum(resultado) filter (where resultado<0),0),2)::float8 as fator_lucro, round(avg(resultado) filter (where resultado>0),2)::float8 as ganho_medio, round(avg(resultado) filter (where resultado<0),2)::float8 as perda_media, coalesce(sum(resultado) filter (where data >= date_trunc('month', current_date)),0)::float8 as resultado_mes, coalesce(sum(resultado) filter (where data >= date_trunc('month', current_date) - interval '1 month' and data < date_trunc('month', current_date)),0)::float8 as resultado_mes_anterior, count(*) filter (where exemplo)::int as exemplos from public.trades where user_id is null"
+    },
+    "connector": "Supabase",
+    "kind": "call",
+    "tool": "execute_sql"
+  },
+  "title": "Resumo das operações"
+}

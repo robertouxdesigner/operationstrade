@@ -1,0 +1,17 @@
+{
+  "description": "Ibovespa, mini índice, dólar, euro, S&P 500, IFIX e ouro do TradeMap (15 min de atraso), coletados por uma tarefa agendada.",
+  "link": "https://trademap.com.br/",
+  "schedule": "A cada hora durante o pregão (seg–sex, 10h–18h, horário de Brasília), por tarefa agendada.",
+  "source": {
+    "format": "json",
+    "kind": "file",
+    "name": "indices.json",
+    "url": "/_blob/64da6015f0c068238300d291cdd60844"
+  },
+  "staleAfterHours": 20,
+  "title": "Índices do mercado",
+  "updated": {
+    "at": "2026-11-27T14:10:07-03:00",
+    "by": "Tarefa agendada"
+  }
+}

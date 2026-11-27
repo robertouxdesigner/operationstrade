@@ -1,0 +1,17 @@
+{
+  "description": "As operações mais recentes da tabela trades.",
+  "langs": {
+    "query": "sql"
+  },
+  "link": "https://supabase.com/dashboard/project/oczmmocbqexpqwowevbs/editor",
+  "source": {
+    "args": {
+      "project_id": "oczmmocbqexpqwowevbs",
+      "query": "select id, data::text as data, ativo, direcao, quantidade::float8 as quantidade, resultado::float8 as resultado, estrategia from public.trades where user_id is null order by data desc, id desc limit 10"
+    },
+    "connector": "Supabase",
+    "kind": "call",
+    "tool": "execute_sql"
+  },
+  "title": "Últimas 10 operações"
+}

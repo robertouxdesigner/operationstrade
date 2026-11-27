@@ -1,0 +1,63 @@
+{
+ "rows": [
+  {
+   "indice": "Ibovespa",
+   "valor": 176761,
+   "unidade": "pts",
+   "variacao_pct": -0.02,
+   "fonte": "TradeMap"
+  },
+  {
+   "indice": "Mini índice (WINFUT)",
+   "valor": 177920.0,
+   "unidade": "pts",
+   "variacao_pct": -0.45,
+   "fonte": "TradeMap"
+  },
+  {
+   "indice": "Dólar",
+   "valor": 5.543,
+   "unidade": "R$",
+   "variacao_pct": -3.51,
+   "fonte": "TradeMap"
+  },
+  {
+   "indice": "Euro",
+   "valor": 6.3041,
+   "unidade": "R$",
+   "variacao_pct": -2.13,
+   "fonte": "TradeMap"
+  },
+  {
+   "indice": "S&P 500",
+   "valor": 7297,
+   "unidade": "pts",
+   "variacao_pct": 0.43,
+   "fonte": "TradeMap"
+  },
+  {
+   "indice": "IFIX",
+   "valor": 3651,
+   "unidade": "pts",
+   "variacao_pct": 2.01,
+   "fonte": "TradeMap"
+  },
+  {
+   "indice": "Ouro",
+   "valor": 3667.0,
+   "unidade": "US$",
+   "variacao_pct": 1.6,
+   "fonte": "TradeMap"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Coletado em",
+   "value": "2026-11-27T14:10:07-03:00"
+  },
+  {
+   "label": "Fonte",
+   "value": "TradeMap (atraso de 15 min); dólar conferido com InfoMoney"
+  }
+ ]
+}

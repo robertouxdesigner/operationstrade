@@ -1,0 +1,16 @@
+{
+  "description": "Manchetes de InfoMoney, Investing.com, InvestNews e TradeMap, coletadas por uma tarefa agendada.",
+  "schedule": "A cada hora durante o pregão (seg–sex, 10h–18h, horário de Brasília), por tarefa agendada.",
+  "source": {
+    "format": "json",
+    "kind": "file",
+    "name": "noticias.json",
+    "url": "/_blob/35d8f6ae1f54ddcf58228e4d465f48bc"
+  },
+  "staleAfterHours": 20,
+  "title": "Notícias do mercado",
+  "updated": {
+    "at": "2026-11-27T14:10:07-03:00",
+    "by": "Tarefa agendada"
+  }
+}

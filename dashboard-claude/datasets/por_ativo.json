@@ -1,0 +1,17 @@
+{
+  "description": "Número de operações e resultado líquido somado de cada ativo.",
+  "langs": {
+    "query": "sql"
+  },
+  "link": "https://supabase.com/dashboard/project/oczmmocbqexpqwowevbs/editor",
+  "source": {
+    "args": {
+      "project_id": "oczmmocbqexpqwowevbs",
+      "query": "select ativo, count(*)::int as operacoes, sum(resultado)::float8 as resultado from public.trades where user_id is null group by ativo order by resultado desc"
+    },
+    "connector": "Supabase",
+    "kind": "call",
+    "tool": "execute_sql"
+  },
+  "title": "Resultado por ativo"
+}

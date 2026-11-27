@@ -1,0 +1,1166 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+#dash-root { --dash-gutter: 0; }
+.tj {
+  --tj-page: #5d616a;
+  --tj-panel: #2a2d34;
+  --tj-deep: #1e2025;
+  --tj-light: #c5c8ce;
+  --tj-slate: #6b7594;
+  --tj-accent: #b6ef7c;
+  --tj-loss: #f2877a;
+  --tj-text: #f3f4f6;
+  --tj-muted: #a1a5ae;
+  --tj-line: #3b3e46;
+  --tj-ink: #16181c;
+  --tj-ink-muted: #4b4f58;
+  --tj-radius: 2px;
+  --color-fg: var(--tj-text);
+  --color-fg-muted: var(--tj-muted);
+  --color-bg: var(--tj-deep);
+  --color-panel: var(--tj-panel);
+  --color-border-line: var(--tj-line);
+  --color-ok: var(--tj-accent);
+  --color-bad: var(--tj-loss);
+  --cds-text-secondary: var(--tj-muted);
+  --cds-surface-popover: var(--tj-deep);
+  --cds-border: var(--tj-line);
+  --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cds-chart-grid: #353840;
+  --cds-chart-axis: #4a4d56;
+  --cds-chart-reference: #6a6e78;
+  display: flex; flex-direction: column; gap: var(--cds-gap-md);
+  background: var(--tj-page); color: var(--tj-text);
+  padding: var(--cds-pad-lg) var(--cds-pad-md) var(--cds-pad-xl);
+  font-family: var(--font-anthropic-sans);
+  min-height: 100%;
+}
+.tj > * { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+
+/* Cabeçalho */
+.tj-top { background: var(--tj-panel); padding: var(--cds-pad-lg); border-radius: var(--tj-radius); }
+.tj-brand { display: flex; align-items: center; gap: var(--cds-gap-sm); }
+.tj-logo { width: 26px; height: 26px; flex: none; background: var(--tj-accent); border-radius: var(--tj-radius); display: grid; place-items: center; }
+.tj-logo svg { display: block; }
+.tj-title { margin: 0; font-size: var(--cds-font-size-heading); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tj-text); }
+.tj-sub { margin: var(--cds-gap-md) 0 0; padding-top: var(--cds-pad-md); border-top: 1px solid var(--tj-line); color: var(--tj-muted); font-size: var(--cds-font-size-body); line-height: 1.5; }
+.tj-sub b { font-weight: 600; color: var(--tj-text); font-variant-numeric: tabular-nums; }
+
+.tj-note { margin: 0; padding: var(--cds-pad-sm) var(--cds-pad-md); border-radius: var(--tj-radius); background: #5a6380; color: #eef0f5; font-size: var(--cds-font-size-caption); line-height: 1.5; }
+.tj-note b { color: #fff; }
+.tj-note code { font-size: inherit; background: rgba(0, 0, 0, 0.18); padding: 1px 4px; border-radius: var(--tj-radius); }
+
+/* Cartões */
+.tj-card { background: var(--tj-panel); border: 0; border-radius: var(--tj-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.tj-label { margin: 0; font-size: var(--cds-font-size-caption); color: var(--tj-muted); }
+.tj-h { margin: 0 0 var(--cds-gap-md); font-size: var(--cds-font-size-body); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-fg); display: flex; align-items: center; gap: var(--cds-gap-sm); }
+.tj-hero-num { display: block; font-weight: 700; font-size: var(--cds-font-size-title); line-height: 1.15; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.01em; }
+
+/* Resultado em destaque: cartão claro, como "Your progress" */
+.tj-hero { background: var(--tj-light); --color-fg: var(--tj-ink); --color-fg-muted: var(--tj-ink-muted); --color-ok: #255a0c; --color-bad: #8f1f13; color: var(--tj-ink); }
+.tj-hero .tj-label { color: var(--tj-ink-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.tj-hero .tj-hero-num { font-size: calc(var(--cds-font-size-title) * 1.4); }
+.tj-hero-meta { margin: var(--cds-gap-sm) 0 0; padding-top: var(--cds-pad-sm); border-top: 1px solid rgba(0, 0, 0, 0.12); font-size: var(--cds-font-size-body); color: var(--tj-ink-muted); font-variant-numeric: tabular-nums; }
+.tj-hero-meta b { font-weight: 700; }
+
+/* Indicadores */
+.tj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+.tj-grid .tj-card { padding: var(--cds-pad-md); border-left: 3px solid var(--tj-slate); }
+.tj-grid .tj-card:first-child { border-left-color: var(--tj-accent); }
+.tj-grid .tj-hero-num { font-size: var(--cds-font-size-heading); }
+
+/* Gráfico: caixa escura dentro do cartão */
+.tj-chart { position: relative; min-height: 200px; background: var(--tj-deep); border-radius: var(--tj-radius); padding: var(--cds-pad-sm) var(--cds-pad-xs) 0; margin-top: var(--cds-gap-sm); }
+.tj-chart svg { display: block; width: 100%; touch-action: pan-y; }
+.tj-chart .tick text { fill: var(--tj-muted); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.tj-tip { position: absolute; pointer-events: none; background: var(--tj-panel); border: 1px solid var(--tj-line); box-shadow: var(--cds-shadow-popover); border-radius: var(--tj-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--tj-text); }
+.tj-tip span { color: var(--tj-muted); }
+
+/* Barras por ativo */
+.tj-bars { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 120px; }
+.tj-bar-row { display: grid; grid-template-columns: 4.5rem 1fr auto; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-body); }
+.tj-bar-track { height: 8px; border-radius: 0; background: #363941; overflow: hidden; }
+.tj-bar-fill { height: 100%; border-radius: 0; }
+.tj-bar-val { font-variant-numeric: tabular-nums; text-align: right; min-width: 6.5rem; font-weight: 600; }
+.tj-bar-ops { color: var(--tj-muted); font-size: var(--cds-font-size-caption); }
+
+/* Tabela */
+.tj-table-wrap { overflow-x: auto; }
+.tj-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.tj-table th { text-align: left; font-weight: 700; font-size: var(--cds-font-size-caption); letter-spacing: 0.05em; text-transform: uppercase; color: var(--tj-muted); padding: var(--cds-pad-xs) var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--tj-line); }
+.tj-table td { padding: var(--cds-pad-sm) var(--cds-pad-xs); border-bottom: 1px solid var(--tj-line); }
+.tj-table tr:last-child td { border-bottom: 0; }
+.tj-table .num { text-align: right; font-weight: 600; }
+.tj-muted { color: var(--tj-muted); }
+.tj-err { color: var(--tj-muted); font-size: var(--cds-font-size-body); margin: 0; }
+
+/* Formulário */
+.tj-form { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.tj-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-md); }
+.tj-field { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--tj-muted); min-width: 0; }
+.tj-field input, .tj-field textarea { font: inherit; font-size: 16px; color: var(--tj-text); background: var(--tj-deep); border: 1px solid var(--tj-line); border-radius: var(--tj-radius); padding: 10px 12px; min-height: 44px; width: 100%; box-sizing: border-box; color-scheme: dark; }
+.tj-field input::placeholder, .tj-field textarea::placeholder { color: #6c707a; }
+.tj-field textarea { resize: vertical; }
+.tj-field select { font-size: 16px; min-height: 44px; width: 100%; background-color: var(--tj-deep); color: var(--tj-text); border-color: var(--tj-line); border-radius: var(--tj-radius); color-scheme: dark; }
+.tj-field input:focus-visible, .tj-field textarea:focus-visible, .tj-field select:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 1px; }
+.tj-field input[aria-invalid="true"] { border-color: var(--tj-loss); }
+.tj-field input[readonly] { background: transparent; border-style: dashed; color: var(--tj-accent); font-weight: 700; letter-spacing: 0.04em; cursor: default; }
+.tj-field input.tj-auto { color: var(--tj-text); font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.tj-preview { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--tj-deep); border-left: 3px solid var(--tj-slate); border-radius: var(--tj-radius); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.tj-preview:empty { display: none; }
+.tj-preview span { color: var(--tj-muted); font-size: var(--cds-font-size-caption); }
+.tj-preview b { font-weight: 700; font-size: var(--cds-font-size-heading); }
+/* Capa */
+.tj--capa > :not(.tj-capa) { display: none !important; }
+.tj:not(.tj--capa) > .tj-capa { display: none; }
+.tj--capa { padding: 0; }
+.tj-capa {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; gap: var(--cds-gap-lg);
+  min-height: 100vh; min-height: 100dvh; max-width: 640px;
+  background: #101216; color: #fff;
+  padding: var(--cds-pad-lg) var(--cds-pad-lg) var(--cds-pad-xl);
+}
+.tj-capa-bg { position: absolute; inset: 0; z-index: -2; }
+.tj-capa-bg svg { display: block; width: 100%; height: 100%; }
+.tj-capa::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.55) 0%, rgba(10, 12, 16, 0.05) 26%, rgba(10, 12, 16, 0.15) 45%, rgba(10, 12, 16, 0.78) 68%, rgba(10, 12, 16, 0.94) 100%); }
+.tj-capa-top { display: flex; align-items: center; gap: var(--cds-gap-sm); }
+.tj-capa-marca { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--cds-font-size-body); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); }
+.tj-capa-ativo { margin-left: auto; font-size: var(--cds-font-size-caption); font-weight: 700; letter-spacing: 0.06em; color: var(--tj-ink); background: var(--tj-accent); padding: 3px 10px; border-radius: 999px; }
+.tj-capa-ticker { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; }
+.tj-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); }
+.tj-chip span { color: rgba(255, 255, 255, 0.75); }
+.tj-chip b { font-weight: 700; }
+.tj-capa-corpo { margin-top: auto; }
+.tj-capa-kicker { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: rgba(255, 255, 255, 0.75); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.tj-capa-frase { margin: 0; }
+.tj-capa-frase p { margin: 0; font-size: calc(var(--cds-font-size-title) * 1.15); line-height: 1.15; font-weight: 700; letter-spacing: -0.015em; color: #fff; text-wrap: balance; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35); }
+.tj-capa-frase footer { margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-body); color: rgba(255, 255, 255, 0.8); }
+.tj-capa-frase footer::before { content: "— "; color: var(--tj-accent); }
+.tj-capa-base { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.tj-glass { background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 18px; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.tj-capa-news { padding: var(--cds-pad-sm) var(--cds-pad-md) var(--cds-pad-xs); }
+.tj-glass-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.8); }
+.tj-link { font: inherit; background: none; border: 0; color: var(--tj-accent); cursor: pointer; padding: 6px 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--cds-font-size-caption); font-weight: 700; }
+.tj-link:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 2px; }
+.tj-news-mini { list-style: none; margin: 0; padding: 0; min-height: 96px; }
+.tj-news-mini li + li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.tj-news-mini a { display: block; padding: var(--cds-pad-sm) 0; color: #fff; text-decoration: none; font-size: var(--cds-font-size-body); line-height: 1.35; font-weight: 600; }
+.tj-news-mini a small { display: block; margin-top: 2px; font-weight: 400; font-size: var(--cds-font-size-caption); color: rgba(255, 255, 255, 0.7); }
+.tj-news-mini a:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 2px; }
+.tj-capa-meta { margin: 0; text-align: center; font-size: var(--cds-font-size-caption); color: rgba(255, 255, 255, 0.75); text-transform: uppercase; letter-spacing: 0.05em; }
+.tj-capa-meta b { color: #fff; font-variant-numeric: tabular-nums; }
+.tj-capa-btn { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: var(--tj-accent); color: var(--tj-ink); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(182, 239, 124, 0.25); }
+.tj-capa-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tj-capa-corpo { animation: tj-sobe var(--cds-dur-slow) var(--cds-ease-out) both; }
+  @keyframes tj-sobe { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+
+/* Abas internas: Diário, Índices, Notícias */
+.tj:not(.tj--aba-indices) > #aba-indices, .tj:not(.tj--aba-noticias) > #aba-noticias { display: none; }
+.tj.tj--aba-indices > :not(#aba-indices):not(.tj-nav), .tj.tj--aba-noticias > :not(#aba-noticias):not(.tj-nav) { display: none !important; }
+.tj-nav { position: sticky; bottom: var(--cds-pad-sm); z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 999px;
+  background: rgba(30, 32, 37, 0.82); border: 1px solid var(--tj-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.tj-nav button { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--tj-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.tj-nav button svg { width: 20px; height: 20px; }
+.tj-nav button[aria-current="page"] { background: var(--tj-accent); color: var(--tj-ink); }
+.tj-nav button:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 2px; }
+.tj-aba-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.tj-aba-head .tj-h { margin: 0; }
+.tj-idx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); min-height: 200px; }
+.tj-idx { background: var(--tj-deep); border-radius: var(--tj-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 4px; min-width: 0; border-left: 3px solid var(--tj-slate); }
+.tj-idx.is-up { border-left-color: var(--tj-accent); }
+.tj-idx.is-down { border-left-color: var(--tj-loss); }
+.tj-idx-nome { font-size: var(--cds-font-size-caption); color: var(--tj-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tj-idx-valor { font-size: var(--cds-font-size-heading); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tj-idx-var { font-size: var(--cds-font-size-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tj-news-list { list-style: none; margin: var(--cds-gap-md) 0 0; padding: 0; min-height: 200px; }
+.tj-news-list li + li { border-top: 1px solid var(--tj-line); }
+.tj-news-list a { display: block; padding: var(--cds-pad-md) 0; color: var(--tj-text); text-decoration: none; font-size: var(--cds-font-size-body); line-height: 1.4; font-weight: 600; }
+.tj-news-list a:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 2px; }
+.tj-fonte { display: inline-block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tj-ink); background: var(--tj-light); padding: 2px 6px; border-radius: var(--tj-radius); }
+
+/* Calendário */
+.tj-cal-acc { background: var(--tj-deep); border: 1px solid var(--tj-line); border-radius: var(--tj-radius); }
+.tj-cal-acc[open] { border-color: var(--tj-slate); }
+.tj-cal-sum { list-style: none; display: flex; align-items: center; gap: var(--cds-gap-sm); min-height: 52px; padding: 0 var(--cds-pad-md); cursor: pointer; user-select: none; }
+.tj-cal-sum::-webkit-details-marker { display: none; }
+.tj-cal-sum:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 2px; }
+.tj-cal-sum-label { font-size: var(--cds-font-size-caption); color: var(--tj-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; flex: none; }
+.tj-cal-sum-val { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; color: var(--tj-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-cal-sum-val b { color: var(--tj-text); font-weight: 700; }
+.tj-cal-chev { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--tj-muted); border-bottom: 2px solid var(--tj-muted); transform: rotate(45deg) translate(-2px, -2px); }
+.tj-cal-acc[open] .tj-cal-chev { transform: rotate(-135deg) translate(-2px, -2px); border-color: var(--tj-accent); }
+@media (prefers-reduced-motion: no-preference) { .tj-cal-chev { transition: transform var(--cds-dur-slow) var(--cds-ease-out); } }
+.tj-cal { padding: 0 var(--cds-pad-md) var(--cds-pad-md); border-top: 1px solid var(--tj-line); padding-top: var(--cds-pad-md); }
+.tj-cal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+.tj-cal-title { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--cds-font-size-body); }
+.tj-cal-nav, .tj-cal-hoje { font: inherit; color: var(--tj-text); background: var(--tj-panel); border: 1px solid var(--tj-line); border-radius: var(--tj-radius); cursor: pointer; }
+.tj-cal-nav { width: 44px; height: 44px; font-size: 22px; line-height: 1; }
+.tj-cal-hoje { min-height: 36px; padding: 0 var(--cds-pad-md); font-size: var(--cds-font-size-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; flex: none; }
+.tj-cal-nav:focus-visible, .tj-cal-hoje:focus-visible, .tj-cal-day:focus-visible { outline: 2px solid var(--tj-accent); outline-offset: 1px; }
+.tj-cal-dow, .tj-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.tj-cal-dow span { font-size: var(--cds-font-size-caption); color: var(--tj-muted); font-weight: 700; padding: 4px 0; }
+.tj-cal-day { font: inherit; font-size: 15px; min-height: 46px; padding: 4px 0; border: 1px solid transparent; background: transparent; color: var(--tj-text); border-radius: var(--tj-radius); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.tj-cal-day:hover { background: var(--tj-panel); }
+.tj-cal-day.is-today { border-color: var(--tj-slate); }
+.tj-cal-day.is-sel { background: var(--tj-light); color: var(--tj-ink); font-weight: 700; }
+.tj-cal-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3ddc6e; box-shadow: 0 0 0 2px rgba(61, 220, 110, 0.18); }
+.tj-cal-dot.is-empty { background: transparent; box-shadow: none; }
+.tj-cal-day.is-sel .tj-cal-dot { background: #1f8a3b; box-shadow: none; }
+.tj-cal-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); padding-top: var(--cds-pad-sm); border-top: 1px solid var(--tj-line); }
+.tj-cal-info { margin: 0; font-size: var(--cds-font-size-body); color: var(--tj-muted); font-variant-numeric: tabular-nums; }
+.tj-cal-info b { color: var(--tj-text); font-weight: 700; }
+.tj-cal-legend { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); color: var(--tj-muted); display: flex; align-items: center; gap: 6px; }
+
+.tj-meta { border-top: 3px solid var(--tj-accent); }
+.tj-meta-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.tj-meta-head .tj-h { margin: 0; }
+.tj-meta-alvo { font-size: var(--cds-font-size-caption); color: var(--tj-muted); font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.tj-meta-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); }
+.tj-meta-pct { font-weight: 700; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.tj-meta-bar { position: relative; height: 10px; background: #363941; margin: var(--cds-gap-sm) 0 var(--cds-gap-md); overflow: hidden; }
+.tj-meta-bar > div { height: 100%; }
+.tj-meta p + p { margin-top: var(--cds-gap-xs); }
+.tj-meta .tj-label b { color: var(--tj-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tj-meta-status { font-size: var(--cds-font-size-body); }
+.tj-seg { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-sm); }
+.tj-seg legend { font-size: var(--cds-font-size-caption); color: var(--tj-muted); padding: 0; margin-bottom: var(--cds-gap-xs); }
+.tj-seg label { position: relative; }
+.tj-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; }
+.tj-seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; background: var(--tj-deep); border: 1px solid var(--tj-line); border-radius: var(--tj-radius); font-size: var(--cds-font-size-body); cursor: pointer; color: var(--tj-muted); }
+.tj-seg input[value="lucro"]:checked + span { background: var(--tj-accent); border-color: var(--tj-accent); color: var(--tj-ink); font-weight: 700; }
+.tj-seg input[value="prejuizo"]:checked + span { background: var(--tj-loss); border-color: var(--tj-loss); color: var(--tj-ink); font-weight: 700; }
+.tj-seg input:focus-visible + span { outline: 2px solid var(--tj-text); outline-offset: 2px; }
+.tj-hint { margin: 0; font-size: var(--cds-font-size-caption); color: var(--tj-muted); }
+.tj-btn { font: inherit; font-size: 16px; font-weight: 700; min-height: 50px; border: 0; border-radius: var(--tj-radius); background: var(--tj-accent); color: var(--tj-ink); cursor: pointer; }
+.tj-btn:disabled { opacity: 0.6; cursor: progress; }
+.tj-btn:focus-visible { outline: 2px solid var(--tj-text); outline-offset: 2px; }
+.tj-status { margin: 0; font-size: var(--cds-font-size-body); }
+.tj-status:empty { display: none; }
+.tj-status[data-kind="ok"] { color: var(--tj-accent); }
+.tj-status[data-kind="erro"] { color: var(--tj-loss); }
+.tj-status[data-kind="salvando"] { color: var(--tj-muted); }
+</style>
+
+<div class="tj tj--capa">
+
+  <section class="tj-capa" id="capa" aria-label="Capa do Diário de Trades">
+    <div class="tj-capa-bg" data-draw="paisagem" aria-hidden="true"></div>
+    <div class="tj-capa-top">
+      <span class="tj-logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 12l4-4 3 3 5-6" fill="none" stroke="#16181c" stroke-width="2.2" stroke-linecap="square"></path></svg></span>
+      <span class="tj-capa-marca">Diário de Trades</span>
+      <span class="tj-capa-ativo">WINZ26</span>
+    </div>
+    <div class="tj-capa-ticker" data-draw="capa-indices" data-source="indices"></div>
+    <div class="tj-capa-corpo">
+      <p class="tj-capa-kicker">Bom pregão · <span data-draw="capa-data">—</span></p>
+      <blockquote class="tj-capa-frase">
+        <p data-draw="frase" lang="pt-BR">—</p>
+        <footer data-draw="frase-autor">—</footer>
+      </blockquote>
+    </div>
+    <div class="tj-capa-base">
+      <div class="tj-glass tj-capa-news" id="capa-noticias">
+        <div class="tj-glass-head">
+          <span>Notícias do mercado</span>
+          <button type="button" class="tj-link" data-ir="noticias">Ver todas</button>
+        </div>
+        <ul class="tj-news-mini" data-draw="capa-noticias" data-source="noticias"></ul>
+      </div>
+      <p class="tj-capa-meta">Meta de hoje <b>2.200 pts · R$ 1.320</b></p>
+      <button type="button" class="tj-capa-btn" data-capa="entrar">Abrir o diário</button>
+    </div>
+  </section>
+
+  <p class="tj-note" id="aviso-exemplo" hidden=""><b data-draw="n-exemplos" data-source="resumo" data-field="exemplos" data-row="0">—</b> operações são de exemplo, criadas só para você ver o painel funcionando. Quando começar a registrar as suas, apague-as no Supabase com <code>delete from trades where exemplo;</code></p>
+  <header id="topo" class="tj-top">
+    <div class="tj-brand">
+      <span class="tj-logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 12l4-4 3 3 5-6" fill="none" stroke="#16181c" stroke-width="2.2" stroke-linecap="square"></path></svg></span>
+      <h1 class="tj-title">Diário de Trades</h1>
+    </div>
+    <p class="tj-sub" id="resumo-frase"><span data-draw="frase-verbo">—</span> <b data-draw="frase-total" data-source="resumo" data-field="resultado_total" data-row="0">—</b> em <b data-draw="frase-ops" data-source="resumo" data-field="operacoes" data-row="0">—</b> operações, acertando <b data-draw="frase-acerto" data-source="resumo" data-field="taxa_acerto" data-row="0">—</b> delas.</p>
+  </header>
+
+  <section class="tj-card" id="registrar">
+    <h2 class="tj-h">Registrar operação</h2>
+    <form class="tj-form" id="tj-form" novalidate="">
+      <details class="tj-cal-acc" id="calendario">
+        <summary class="tj-cal-sum">
+          <span class="tj-cal-sum-label">Data</span>
+          <span class="tj-cal-sum-val" data-draw="cal-resumo" data-source="curva">—</span>
+          <span class="tj-cal-chev" aria-hidden="true"></span>
+        </summary>
+      <div class="tj-cal">
+        <div class="tj-cal-head">
+          <button type="button" class="tj-cal-nav" data-cal="prev" aria-label="Mês anterior">‹</button>
+          <span class="tj-cal-title" data-draw="cal-titulo" aria-live="polite">—</span>
+          <button type="button" class="tj-cal-nav" data-cal="next" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="tj-cal-dow" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+        <div class="tj-cal-grid" data-draw="cal-dias" data-source="curva"></div>
+        <div class="tj-cal-foot">
+          <p class="tj-cal-info" data-draw="cal-info" data-source="curva" aria-live="polite"></p>
+          <button type="button" class="tj-cal-hoje" data-cal="hoje">Hoje</button>
+        </div>
+        <p class="tj-cal-legend"><i class="tj-cal-dot"></i> dia com entrada registrada</p>
+      </div>
+      </details>
+      <input type="hidden" name="f_data">
+      <div class="tj-fields">
+        <label class="tj-field"><span>Ativo</span><input type="text" name="f_ativo" value="WINZ26" readonly aria-readonly="true" tabindex="-1"></label>
+        <label class="tj-field"><span>Mercado</span><select class="dash-select" name="f_mercado"><option>Ações</option><option selected>Mini índice</option><option>Mini dólar</option><option>Opções</option><option>Cripto</option><option>Outro</option></select></label>
+        <label class="tj-field"><span>Contratos</span><input type="text" inputmode="numeric" name="f_qtd" placeholder="1" autocomplete="off" required=""></label>
+      </div>
+      <fieldset class="tj-seg">
+        <legend>Resultado da operação</legend>
+        <label><input type="radio" name="f_sinal" value="lucro" checked=""><span>Lucro</span></label>
+        <label><input type="radio" name="f_sinal" value="prejuizo"><span>Prejuízo</span></label>
+      </fieldset>
+      <div class="tj-fields">
+        <label class="tj-field"><span>Valor (R$)</span><input type="text" inputmode="decimal" name="f_valor" placeholder="250,00" autocomplete="off" required=""></label>
+        <label class="tj-field"><span>Custos (automático)</span><input type="text" name="f_custos" value="R$ 0,00" readonly aria-readonly="true" tabindex="-1" class="tj-auto"></label>
+      </div>
+      <p class="tj-preview" data-draw="previa" aria-live="polite"></p>
+      <p class="tj-hint">Custos calculados em R$ 0,50 por contrato (ida e volta, taxas B3 de day trade). O resultado salvo é o líquido: valor menos custos.</p>
+      <button type="submit" class="tj-btn">Registrar trade</button>
+      <p class="tj-status" data-draw="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="tj-card tj-meta" id="meta-diaria" data-fetchpriority="high">
+    <div class="tj-meta-head">
+      <h2 class="tj-h">Meta do dia</h2>
+      <span class="tj-meta-alvo">2.200 pts · R$ 1.320</span>
+    </div>
+    <div class="tj-meta-row">
+      <span class="tj-hero-num" data-draw="meta-hoje" data-source="meta_dia" data-field="resultado_hoje" data-row="0">—</span>
+      <span class="tj-meta-pct" data-draw="meta-pct" data-source="meta_dia" data-field="pct_meta" data-row="0">—</span>
+    </div>
+    <div class="tj-meta-bar" data-draw="meta-barra" data-source="meta_dia" role="img" aria-label="Progresso da meta do dia"></div>
+    <p class="tj-label tj-meta-status" data-draw="meta-status" data-source="meta_dia">—</p>
+    <p class="tj-label">Meta batida em <b data-draw="meta-batidas" data-source="meta_hist" data-field="dias_meta" data-row="0">—</b> de <b data-draw="meta-dias" data-source="meta_hist" data-field="dias_operados" data-row="0">—</b> dias operados.</p>
+  </section>
+
+  <section class="tj-card tj-hero" id="card-resultado">
+    <p class="tj-label">Resultado líquido acumulado</p>
+    <span class="tj-hero-num" data-draw="total" data-source="resumo" data-field="resultado_total" data-row="0">—</span>
+    <p class="tj-hero-meta">Este mês: <b data-draw="mes" data-source="resumo" data-field="resultado_mes" data-row="0">—</b> · <b data-draw="variacao" data-source="variacao_mes">—</b> vs. mês anterior</p>
+  </section>
+
+  <div class="tj-grid" id="indicadores">
+    <section class="tj-card" id="card-acerto">
+      <p class="tj-label">Taxa de acerto</p>
+      <span class="tj-hero-num" data-draw="acerto" data-source="resumo" data-field="taxa_acerto" data-row="0">—</span>
+      <p class="tj-label">operações com lucro</p>
+    </section>
+    <section class="tj-card" id="card-fator">
+      <p class="tj-label">Fator de lucro</p>
+      <span class="tj-hero-num" data-draw="fator" data-source="resumo" data-field="fator_lucro" data-row="0">—</span>
+      <p class="tj-label">ganhos ÷ perdas</p>
+    </section>
+    <section class="tj-card" id="card-ganho">
+      <p class="tj-label">Ganho médio</p>
+      <span class="tj-hero-num" data-draw="ganho" data-source="resumo" data-field="ganho_medio" data-row="0">—</span>
+      <p class="tj-label">por trade vencedor</p>
+    </section>
+    <section class="tj-card" id="card-perda">
+      <p class="tj-label">Perda média</p>
+      <span class="tj-hero-num" data-draw="perda" data-source="resumo" data-field="perda_media" data-row="0">—</span>
+      <p class="tj-label">por trade perdedor</p>
+    </section>
+  </div>
+
+  <section class="tj-card" id="curva-capital">
+    <h2 class="tj-h">Curva de capital</h2>
+    <p class="tj-label">Resultado acumulado por dia de operação. Toque no gráfico para ver cada dia.</p>
+    <div class="tj-chart" data-draw="curva" data-source="curva"></div>
+  </section>
+
+  <section class="tj-card" id="por-ativo">
+    <h2 class="tj-h">Resultado por ativo</h2>
+    <div class="tj-bars" data-draw="ativos" data-source="por_ativo"></div>
+  </section>
+
+  <section class="tj-card" id="ultimas-operacoes">
+    <h2 class="tj-h">Últimas operações</h2>
+    <div class="tj-table-wrap">
+      <table class="tj-table" data-source="ultimas" data-row-key="id">
+        <thead><tr><th data-field="data">Data</th><th data-field="ativo">Ativo</th><th data-field="direcao">Lado</th><th class="num" data-field="resultado">Resultado</th></tr></thead>
+        <tbody data-draw="ultimas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tj-card" id="aba-indices">
+    <div class="tj-aba-head">
+      <h2 class="tj-h">Índices</h2>
+      <p class="tj-label" data-draw="idx-atualizado" data-source="indices">—</p>
+    </div>
+    <div class="tj-idx-grid" data-draw="indices" data-source="indices"></div>
+    <p class="tj-label" style="margin-top: var(--cds-gap-md)">Fonte: TradeMap, com atraso de 15 minutos. Atualizado a cada hora durante o pregão.</p>
+  </section>
+
+  <section class="tj-card" id="aba-noticias">
+    <div class="tj-aba-head">
+      <h2 class="tj-h">Notícias</h2>
+      <p class="tj-label" data-draw="news-atualizado" data-source="noticias">—</p>
+    </div>
+    <ul class="tj-news-list" data-draw="noticias" data-source="noticias"></ul>
+    <p class="tj-label" style="margin-top: var(--cds-gap-md)">InfoMoney, Investing.com, InvestNews e TradeMap. Toque para abrir a matéria no site.</p>
+  </section>
+
+  <nav class="tj-nav" aria-label="Menu do app">
+    <button type="button" data-ir="capa" aria-label="Capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Capa</button>
+    <button type="button" data-ir="diario" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18l5-6 4 4 7-9"></path></svg>Diário</button>
+    <button type="button" data-ir="indices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>Índices</button>
+    <button type="button" data-ir="noticias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"></path></svg>Notícias</button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  const loaderFn = ({ answer }) => {
+    if (answer && typeof answer === 'object' && !Array.isArray(answer)) {
+      if (answer.error) throw new Error(answer.error.message || String(answer.error));
+      if (Array.isArray(answer.rows)) return answer.rows;
+    }
+    if (Array.isArray(answer)) return answer;
+    const text = typeof answer === 'string' ? answer : JSON.stringify(answer);
+    const m = /<untrusted-data-([\w-]+)>\s*(\[[\s\S]*?\])\s*<\/untrusted-data-\1>/.exec(text);
+    if (!m) throw new Error(String(text).slice(0, 400));
+    const rows = JSON.parse(m[2]);
+    if (!Array.isArray(rows)) throw new Error('Resposta inesperada do Supabase');
+    return rows;
+  };
+  const desc = 'Lê a lista de linhas que o execute_sql do Supabase devolve dentro do texto da resposta.';
+  dash.loader('resumo', { description: desc, fn: loaderFn });
+  dash.loader('curva', { description: desc, fn: loaderFn });
+  dash.loader('por_ativo', { description: desc, fn: loaderFn });
+  dash.loader('ultimas', { description: desc, fn: loaderFn });
+  const arquivoFn = ({ answer }) => {
+    const obj = typeof answer === 'string' ? JSON.parse(answer) : answer;
+    if (Array.isArray(obj)) return obj;
+    return { data: Array.isArray(obj && obj.rows) ? obj.rows : [], meta: Array.isArray(obj && obj.meta) ? obj.meta : [] };
+  };
+  dash.loader('noticias', { description: 'Lê as linhas e a data da coleta do arquivo JSON.', fn: arquivoFn });
+  dash.loader('indices', { description: 'Lê as linhas e a data da coleta do arquivo JSON.', fn: arquivoFn });
+
+  dash.calc('variacao_mes', {
+    title: 'Variação vs. mês anterior',
+    description: 'Resultado deste mês menos o resultado do mês anterior, em R$.',
+    inputs: ['resumo'],
+    fn: (resumo) => resumo.length ? Number(resumo[0].resultado_mes) - Number(resumo[0].resultado_mes_anterior) : null
+  });
+
+  dash.calc('meta_dia', {
+    title: 'Meta do dia',
+    description: 'Resultado líquido de hoje comparado à meta diária de R$ 1.320 (2.200 pts; 1 pt = R$ 0,60).',
+    inputs: ['curva'],
+    fn: (curva) => {
+      const META_RS = 1320, META_PTS = 2200;
+      const d = new Date(); const p = (n) => String(n).padStart(2, '0');
+      const hoje = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      const linha = curva.find((r) => r.data === hoje);
+      const res = linha ? Number(linha.resultado_dia) : 0;
+      return [{
+        data: hoje,
+        resultado_hoje: res,
+        pontos_hoje: Math.round(res / META_RS * META_PTS),
+        pct_meta: Math.round(res / META_RS * 1000) / 10,
+        falta: Math.max(0, Math.round((META_RS - res) * 100) / 100),
+        falta_pts: Math.max(0, Math.round((META_RS - res) / META_RS * META_PTS))
+      }];
+    }
+  });
+
+  dash.calc('meta_hist', {
+    title: 'Dias com meta batida',
+    description: 'Quantos dias operados fecharam com resultado líquido de R$ 1.320 ou mais.',
+    inputs: ['curva'],
+    fn: (curva) => [{
+      dias_operados: curva.length,
+      dias_meta: curva.filter((r) => Number(r.resultado_dia) >= 1320).length
+    }]
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+  const brl = loc.format('$,.2f');
+  const brl0 = loc.format('$,.0f');
+  const num1 = loc.format(',.1f');
+  const num2 = loc.format(',.2f');
+  const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + brl(Math.abs(v));
+  const good = (v) => v > 0 ? 'var(--color-ok)' : v < 0 ? 'var(--color-bad)' : 'var(--color-fg)';
+  const dia = d3.utcFormat('%d/%m');
+  const diaLongo = d3.utcFormat('%d/%m/%Y');
+  const parse = d3.utcParse('%Y-%m-%d');
+
+  window.tjFmt = { brl, signed };
+
+  function cell(name, get, color) {
+    dash.draw(name, (el) => {
+      const d = dash.data('resumo');
+      el.classList.toggle('dash-skeleton', d.status === 'loading');
+      if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; el.style.color = ''; return; }
+      const r = d.data[0];
+      el.textContent = get(r);
+      el.style.color = color ? color(r) : '';
+    });
+  }
+
+  cell('frase-verbo', (r) => Number(r.resultado_total) >= 0 ? 'Você lucrou' : 'Você perdeu');
+  cell('frase-total', (r) => brl(Math.abs(Number(r.resultado_total))));
+  cell('frase-ops', (r) => String(r.operacoes));
+  cell('frase-acerto', (r) => r.taxa_acerto == null ? '—' : num1(r.taxa_acerto) + '%');
+  cell('n-exemplos', (r) => String(r.exemplos));
+  cell('total', (r) => brl(Number(r.resultado_total)), (r) => good(Number(r.resultado_total)));
+  cell('mes', (r) => brl(Number(r.resultado_mes)), (r) => good(Number(r.resultado_mes)));
+  cell('acerto', (r) => r.taxa_acerto == null ? '—' : num1(r.taxa_acerto) + '%');
+  cell('fator', (r) => r.fator_lucro == null ? '—' : num2(r.fator_lucro), (r) => r.fator_lucro == null ? '' : r.fator_lucro >= 1 ? 'var(--color-ok)' : 'var(--color-bad)');
+  cell('ganho', (r) => r.ganho_medio == null ? '—' : brl(r.ganho_medio));
+  cell('perda', (r) => r.perda_media == null ? '—' : brl(r.perda_media));
+
+  dash.draw('variacao', (el) => {
+    const d = dash.data('variacao_mes');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    if (d.status !== 'ok' || d.data == null) { el.textContent = '—'; el.style.color = ''; return; }
+    el.textContent = signed(d.data);
+    el.style.color = good(d.data);
+  });
+
+  // Meta diária
+  const ptsFmt = loc.format(',.0f');
+  function metaCell(name, src, get, color) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      el.classList.toggle('dash-skeleton', d.status === 'loading');
+      if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; el.style.color = ''; return; }
+      el.textContent = get(d.data[0]);
+      el.style.color = color ? color(d.data[0]) : '';
+    });
+  }
+  const corMeta = (r) => r.pct_meta >= 100 ? 'var(--tj-accent)' : r.resultado_hoje < 0 ? 'var(--tj-loss)' : 'var(--tj-text)';
+  metaCell('meta-hoje', 'meta_dia', (r) => signed(r.resultado_hoje), corMeta);
+  metaCell('meta-pct', 'meta_dia', (r) => num1(r.pct_meta) + '%', corMeta);
+  metaCell('meta-batidas', 'meta_hist', (r) => String(r.dias_meta));
+  metaCell('meta-dias', 'meta_hist', (r) => String(r.dias_operados));
+
+  dash.draw('meta-barra', (el) => {
+    const d = dash.data('meta_dia');
+    el.replaceChildren();
+    if (d.status !== 'ok' || !d.data || !d.data.length) return;
+    const r = d.data[0];
+    const fill = document.createElement('div');
+    fill.style.width = Math.max(0, Math.min(100, r.pct_meta)) + '%';
+    fill.style.background = r.pct_meta >= 100 ? 'var(--tj-accent)' : 'var(--tj-slate)';
+    el.append(fill);
+    el.setAttribute('aria-label', 'Progresso da meta do dia: ' + num1(r.pct_meta) + '%');
+  });
+
+  dash.draw('meta-status', (el) => {
+    const d = dash.data('meta_dia');
+    el.replaceChildren();
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+    const r = d.data[0];
+    const mk = (field, text) => { const b = document.createElement('b'); b.textContent = text; b.dataset.source = 'meta_dia'; b.dataset.field = field; b.dataset.row = '0'; return b; };
+    if (r.pct_meta >= 100) {
+      const s = document.createElement('span'); s.textContent = 'Meta batida! '; s.style.color = 'var(--tj-accent)'; s.style.fontWeight = '700';
+      el.append(s, mk('pontos_hoje', ptsFmt(r.pontos_hoje) + ' pts'), document.createTextNode(' hoje.'));
+    } else {
+      el.append(mk('pontos_hoje', ptsFmt(r.pontos_hoje) + ' pts'), document.createTextNode(' hoje · faltam '),
+        mk('falta', brl(r.falta)), document.createTextNode(' ('), mk('falta_pts', ptsFmt(r.falta_pts) + ' pts'), document.createTextNode(').'));
+    }
+  });
+
+  dash.onData(() => {
+    const d = dash.data('resumo');
+    const n = d.status === 'ok' && d.data.length ? Number(d.data[0].exemplos) : 0;
+    document.querySelectorAll('#aviso-exemplo').forEach((el) => { el.hidden = !(n > 0); });
+  });
+
+  function failMsg(el, d, what) {
+    el.replaceChildren();
+    if (d.status === 'error') {
+      const p = document.createElement('p');
+      p.className = 'tj-err';
+      p.textContent = 'Não foi possível carregar ' + what + '.';
+      el.append(p);
+    }
+  }
+
+  dash.draw('curva', (el) => {
+    const d = dash.data('curva');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    if (d.status !== 'ok') { failMsg(el, d, 'a curva de capital'); return; }
+    el.replaceChildren();
+    const rows = d.data.map((r) => ({ date: parse(r.data), dia: Number(r.resultado_dia), acc: Number(r.acumulado), raw: r.data })).filter((r) => r.date);
+    if (!rows.length) {
+      const p = document.createElement('p'); p.className = 'tj-err'; p.textContent = 'Nenhuma operação registrada ainda.'; el.append(p); return;
+    }
+    const W = Math.max(260, el.clientWidth || 320), H = 210;
+    const yMin = Math.min(0, d3.min(rows, (r) => r.acc)), yMax = Math.max(0, d3.max(rows, (r) => r.acc));
+    const y = d3.scaleLinear().domain([yMin, yMax]).nice(4);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', `Curva de capital: resultado acumulado de ${brl(rows[0].acc)} em ${diaLongo(rows[0].date)} a ${brl(rows[rows.length - 1].acc)} em ${diaLongo(rows[rows.length - 1].date)}.`);
+    const yTicks = y.ticks(4);
+    const probe = svg.append('g').attr('class', 'tick');
+    let maxW = 0;
+    yTicks.forEach((t) => { const tx = probe.append('text').text(brl0(t)); maxW = Math.max(maxW, tx.node().getComputedTextLength()); });
+    probe.remove();
+    const m = { t: 10, r: 14, b: 26, l: Math.ceil(maxW) + 10 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    y.range([m.t + ih, m.t]);
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.date)).range([m.l, m.l + iw]);
+    const g = svg.append('g');
+    g.selectAll('line.grid').data(yTicks).join('line').attr('x1', m.l).attr('x2', m.l + iw).attr('y1', (t) => y(t)).attr('y2', (t) => y(t))
+      .style('stroke', (t) => t === 0 ? 'var(--cds-chart-reference)' : 'var(--cds-chart-grid)');
+    const ya = svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(brl0).tickSize(0).tickPadding(8));
+    ya.select('.domain').remove();
+    const nx = Math.max(2, Math.min(6, Math.floor(iw / 70)));
+    const xa = svg.append('g').attr('transform', `translate(0,${m.t + ih})`).call(d3.axisBottom(x).ticks(nx).tickFormat(dia).tickSizeOuter(0).tickSize(4));
+    xa.select('.domain').style('stroke', 'var(--cds-chart-axis)');
+    xa.selectAll('line').style('stroke', 'var(--cds-chart-axis)');
+    xa.selectAll('text').each(function () {
+      const t = d3.select(this), b = this.getComputedTextLength() / 2, cx = Number((this.parentNode.getAttribute('transform') || '').match(/translate\(([-\d.]+)/)?.[1] || 0);
+      if (cx - b < 0) t.attr('text-anchor', 'start').attr('x', -2);
+      else if (cx + b > W) t.attr('text-anchor', 'end').attr('x', 2);
+    });
+    svg.append('path').datum(rows).attr('d', d3.area().x((r) => x(r.date)).y0(y(0)).y1((r) => y(r.acc)))
+      .style('fill', 'var(--tj-accent)').style('opacity', 0.14);
+    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.date)).y((r) => y(r.acc)))
+      .style('fill', 'none').style('stroke', 'var(--tj-accent)').style('stroke-width', 2).style('stroke-linejoin', 'round');
+    const last = rows[rows.length - 1];
+    svg.append('circle').attr('cx', x(last.date)).attr('cy', y(last.acc)).attr('r', 3.5).style('fill', 'var(--tj-accent)');
+    const dot = svg.append('circle').attr('r', 4.5).style('fill', 'var(--tj-accent)').style('stroke', 'var(--color-bg)').style('stroke-width', 2).style('display', 'none');
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', m.t + ih).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const tip = document.createElement('div');
+    tip.className = 'tj-tip'; tip.hidden = true; el.append(tip);
+    const bis = d3.bisector((r) => r.date).center;
+    function show(ev) {
+      const [px] = d3.pointer(ev, svg.node());
+      const scale = W / svg.node().getBoundingClientRect().width;
+      const r = rows[bis(rows, x.invert(px))];
+      if (!r) return;
+      const cx = x(r.date), cy = y(r.acc);
+      dot.attr('cx', cx).attr('cy', cy).style('display', null);
+      guide.attr('x1', cx).attr('x2', cx).style('display', null);
+      tip.replaceChildren();
+      const l1 = document.createElement('div'); const sd = document.createElement('span'); sd.textContent = diaLongo(r.date); l1.append(sd);
+      const l2 = document.createElement('div'); l2.textContent = 'Acumulado: ' + brl(r.acc);
+      const l3 = document.createElement('div'); l3.textContent = 'No dia: ' + signed(r.dia); l3.style.color = good(r.dia);
+      tip.append(l1, l2, l3); tip.hidden = false;
+      const k = 1 / scale, tw = tip.offsetWidth, th = tip.offsetHeight;
+      let left = cx * k + 10; if (left + tw > el.clientWidth) left = cx * k - tw - 10;
+      let top = cy * k - th - 8; if (top < 0) top = cy * k + 12;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = top + 'px';
+    }
+    function hide() { tip.hidden = true; dot.style('display', 'none'); guide.style('display', 'none'); }
+    svg.on('pointermove pointerdown', show).on('pointerleave', hide);
+  });
+
+  dash.draw('ativos', (el) => {
+    const d = dash.data('por_ativo');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    if (d.status !== 'ok') { failMsg(el, d, 'o resultado por ativo'); return; }
+    el.replaceChildren();
+    const rows = d.data.map((r) => ({ ativo: String(r.ativo), ops: Number(r.operacoes), res: Number(r.resultado) }));
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'tj-err'; p.textContent = 'Nenhuma operação registrada ainda.'; el.append(p); return; }
+    const max = d3.max(rows, (r) => Math.abs(r.res)) || 1;
+    const enc = (s) => encodeURIComponent(s);
+    rows.forEach((r) => {
+      const row = document.createElement('div'); row.className = 'tj-bar-row';
+      const name = document.createElement('div');
+      const nm = document.createElement('div'); nm.textContent = r.ativo;
+      const ops = document.createElement('div'); ops.className = 'tj-bar-ops';
+      const opsN = document.createElement('span'); opsN.textContent = String(r.ops);
+      opsN.dataset.source = 'por_ativo'; opsN.dataset.field = 'operacoes'; opsN.dataset.where = 'ativo=' + enc(r.ativo);
+      ops.append(opsN, document.createTextNode(r.ops === 1 ? ' trade' : ' trades'));
+      name.append(nm, ops);
+      const track = document.createElement('div'); track.className = 'tj-bar-track';
+      const fill = document.createElement('div'); fill.className = 'tj-bar-fill';
+      fill.style.width = (Math.abs(r.res) / max * 100) + '%';
+      fill.style.background = r.res >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+      track.append(fill);
+      const val = document.createElement('div'); val.className = 'tj-bar-val';
+      val.textContent = brl(r.res); val.style.color = good(r.res);
+      val.dataset.source = 'por_ativo'; val.dataset.field = 'resultado'; val.dataset.where = 'ativo=' + enc(r.ativo);
+      row.append(name, track, val);
+      el.append(row);
+    });
+  });
+
+  dash.draw('ultimas', (el) => {
+    const d = dash.data('ultimas');
+    el.replaceChildren();
+    if (d.status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.className = 'tj-muted';
+      td.textContent = d.status === 'error' ? 'Não foi possível carregar as operações.' : '';
+      if (d.status === 'loading') td.classList.add('dash-skeleton');
+      tr.append(td); el.append(tr); return;
+    }
+    if (!d.data.length) {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.className = 'tj-muted';
+      td.textContent = 'Nenhuma operação registrada ainda.'; tr.append(td); el.append(tr); return;
+    }
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = String(r.id);
+      const dt = parse(r.data);
+      const c1 = document.createElement('td'); c1.textContent = dt ? dia(dt) : String(r.data); c1.className = 'tj-muted';
+      const c2 = document.createElement('td'); c2.textContent = String(r.ativo);
+      const c3 = document.createElement('td'); c3.textContent = r.direcao == null ? '—' : String(r.direcao);
+      const c4 = document.createElement('td'); c4.className = 'num'; const v = Number(r.resultado);
+      c4.textContent = signed(v); c4.style.color = good(v);
+      tr.append(c1, c2, c3, c4); el.append(tr);
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const PROJECT = 'oczmmocbqexpqwowevbs';
+  const MERCADOS = ['Ações', 'Mini índice', 'Mini dólar', 'Opções', 'Cripto', 'Outro'];
+  const LADOS = ['Compra', 'Venda'];
+  // Custo estimado por contrato, ida e volta (emolumentos + registro B3, day trade, corretagem zero)
+  const CUSTO_POR_CONTRATO = 0.5;
+  const brlFmt = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] }).format('$,.2f');
+  const calcCustos = (qtd) => (qtd > 0 ? Math.round(qtd * CUSTO_POR_CONTRATO * 100) / 100 : 0);
+  function lerForm() {
+    const form = document.querySelector('#tj-form');
+    if (!form) return null;
+    const toN = (s) => { let t = String(s || '').trim().replace(/\s|R\$/g, ''); if (!t) return null; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+    const qtd = toN(form.elements.f_qtd && form.elements.f_qtd.value);
+    const valor = toN(form.elements.f_valor && form.elements.f_valor.value);
+    const sinal = form.elements.f_sinal && form.elements.f_sinal.value === 'prejuizo' ? -1 : 1;
+    return { form, qtd, valor, sinal };
+  }
+  dash.draw('previa', (el) => {
+    el.replaceChildren();
+    const f = lerForm();
+    if (!f || f.valor == null || Number.isNaN(f.valor)) return;
+    const custos = calcCustos(f.qtd);
+    const liquido = Math.round((f.sinal * f.valor - custos) * 100) / 100;
+    const left = document.createElement('span');
+    const META_RS = 1320, META_PTS = 2200;
+    const pts = Math.round(liquido / META_RS * META_PTS);
+    const pct = Math.round(liquido / META_RS * 1000) / 10;
+    left.textContent = 'Custo ' + brlFmt(custos) + ' · ' + (pts > 0 ? '+' : '') + pts.toLocaleString('pt-BR') + ' pts · ' + pct.toLocaleString('pt-BR') + '% da meta';
+    const right = document.createElement('b');
+    right.textContent = (liquido > 0 ? '+' : liquido < 0 ? '−' : '') + brlFmt(Math.abs(liquido));
+    right.style.color = liquido > 0 ? 'var(--tj-accent)' : liquido < 0 ? 'var(--tj-loss)' : 'var(--tj-text)';
+    el.append(left, right);
+  });
+  const FONTES = ['resumo', 'curva', 'por_ativo', 'ultimas'];
+  const state = { kind: '', msg: '' };
+  const pad = (n) => String(n).padStart(2, '0');
+  const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+
+  // Calendário: escolha livre de qualquer data, com marcação dos dias que têm entrada
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const isoDe = (a, m, d) => a + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const cal = (() => { const d = new Date(); return { ano: d.getFullYear(), mes: d.getMonth(), sel: isoDe(d.getFullYear(), d.getMonth(), d.getDate()) }; })();
+  const diasComEntrada = () => {
+    const d = dash.data('curva'); const mapa = new Map();
+    if (d.status === 'ok') d.data.forEach((r) => mapa.set(String(r.data), r));
+    return mapa;
+  };
+  const redesenharCal = () => ['cal-titulo', 'cal-dias', 'cal-info', 'cal-resumo'].forEach((n) => dash.draw(n));
+  function selecionarData(iso, fechar) {
+    cal.sel = iso;
+    const [a, m] = iso.split('-').map(Number);
+    cal.ano = a; cal.mes = m - 1;
+    document.querySelectorAll('#tj-form input[name="f_data"]').forEach((el) => { el.value = iso; });
+    if (fechar) document.querySelectorAll('#calendario').forEach((d) => { d.open = false; });
+    redesenharCal();
+  }
+
+  dash.draw('cal-resumo', (el) => {
+    el.replaceChildren();
+    const [a, m, d] = cal.sel.split('-');
+    const hojeIso = (() => { const x = new Date(); return isoDe(x.getFullYear(), x.getMonth(), x.getDate()); })();
+    const dt = document.createElement('b');
+    dt.textContent = (cal.sel === hojeIso ? 'Hoje, ' : '') + d + '/' + m + '/' + a;
+    el.append(dt);
+    const r = diasComEntrada().get(cal.sel);
+    if (r) {
+      const dot = document.createElement('i'); dot.className = 'tj-cal-dot';
+      const v = Number(r.resultado_dia);
+      const res = document.createElement('span');
+      res.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + brlFmt(Math.abs(v));
+      res.style.color = v > 0 ? 'var(--tj-accent)' : v < 0 ? 'var(--tj-loss)' : 'var(--tj-text)';
+      res.dataset.source = 'curva'; res.dataset.field = 'resultado_dia'; res.dataset.where = 'data=' + encodeURIComponent(cal.sel);
+      el.append(dot, res);
+    } else {
+      const s = document.createElement('span'); s.textContent = 'sem entrada';
+      el.append(s);
+    }
+  });
+
+  dash.draw('cal-titulo', (el) => { el.textContent = MESES[cal.mes] + ' ' + cal.ano; });
+
+  dash.draw('cal-dias', (el) => {
+    const mapa = diasComEntrada();
+    const hojeIso = (() => { const d = new Date(); return isoDe(d.getFullYear(), d.getMonth(), d.getDate()); })();
+    el.replaceChildren();
+    const primeiro = new Date(cal.ano, cal.mes, 1).getDay();
+    const total = new Date(cal.ano, cal.mes + 1, 0).getDate();
+    for (let i = 0; i < primeiro; i++) el.append(document.createElement('span'));
+    for (let dia = 1; dia <= total; dia++) {
+      const iso = isoDe(cal.ano, cal.mes, dia);
+      const tem = mapa.has(iso);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tj-cal-day' + (iso === hojeIso ? ' is-today' : '') + (iso === cal.sel ? ' is-sel' : '');
+      b.setAttribute('aria-pressed', iso === cal.sel ? 'true' : 'false');
+      b.setAttribute('aria-label', dia + ' de ' + MESES[cal.mes] + (tem ? ', com entrada' : ''));
+      const n = document.createElement('span'); n.textContent = String(dia);
+      const dot = document.createElement('i'); dot.className = 'tj-cal-dot' + (tem ? '' : ' is-empty');
+      b.append(n, dot);
+      b.addEventListener('click', () => selecionarData(iso, true));
+      el.append(b);
+    }
+  });
+
+  dash.draw('cal-info', (el) => {
+    el.replaceChildren();
+    const [a, m, d] = cal.sel.split('-');
+    const dt = document.createElement('b'); dt.textContent = d + '/' + m + '/' + a;
+    el.append(dt);
+    const r = diasComEntrada().get(cal.sel);
+    if (!r) { el.append(document.createTextNode(' · sem entrada')); return; }
+    const v = Number(r.resultado_dia);
+    const where = 'data=' + encodeURIComponent(cal.sel);
+    const nT = Number(r.trades);
+    if (Number.isFinite(nT)) {
+      const t = document.createElement('b'); t.textContent = String(nT);
+      t.dataset.source = 'curva'; t.dataset.field = 'trades'; t.dataset.where = where;
+      el.append(document.createTextNode(' · '), t, document.createTextNode(nT === 1 ? ' trade · ' : ' trades · '));
+    } else {
+      el.append(document.createTextNode(' · '));
+    }
+    const res = document.createElement('b');
+    res.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + brlFmt(Math.abs(v));
+    res.style.color = v > 0 ? 'var(--tj-accent)' : v < 0 ? 'var(--tj-loss)' : 'var(--tj-text)';
+    res.dataset.source = 'curva'; res.dataset.field = 'resultado_dia'; res.dataset.where = where;
+    el.append(res);
+  });
+
+  document.querySelectorAll('#calendario [data-cal]').forEach((btn) => btn.addEventListener('click', () => {
+    const acao = btn.dataset.cal;
+    if (acao === 'hoje') { const d = new Date(); selecionarData(isoDe(d.getFullYear(), d.getMonth(), d.getDate()), true); return; }
+    cal.mes += acao === 'next' ? 1 : -1;
+    if (cal.mes < 0) { cal.mes = 11; cal.ano -= 1; }
+    if (cal.mes > 11) { cal.mes = 0; cal.ano += 1; }
+    redesenharCal();
+  }));
+
+  // Aceita "1.234,56", "250,5" e "250.5"
+  const toNum = (s) => {
+    let t = String(s == null ? '' : s).trim().replace(/\s|R\$/g, '');
+    if (!t) return null;
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(t)) return NaN;
+    return Number(t);
+  };
+  const lit = (s) => "'" + String(s).replace(/\u0000/g, '').replace(/'/g, "''") + "'";
+  const sqlNum = (n) => { const s = String(Math.round(n * 100) / 100); if (!/^-?\d+(\.\d+)?$/.test(s)) throw new Error('número inválido'); return s; };
+
+  dash.draw('form-status', (el) => {
+    el.textContent = state.msg;
+    el.dataset.kind = state.kind;
+  });
+  function setStatus(kind, msg) { state.kind = kind; state.msg = msg; dash.draw('form-status'); }
+
+  function errMsg(e) {
+    const code = e && e.code;
+    if (code === 'needs_reauth') return 'Sua conexão com o Supabase expirou. Reconecte em Configurações → Conectores do claude.ai e tente de novo.';
+    if (code === 'server_not_connected' || code === 'selection_required') return 'O conector Supabase não está disponível aqui. Adicione ou escolha o Supabase em Configurações → Conectores do claude.ai.';
+    if (code === 'not_in_manifest' || code === 'consent_required') return 'O painel não tem permissão para usar o Supabase. Permita o acesso e toque em Salvar de novo.';
+    if (code === 'blocked_by_policy' || code === 'approval_required') return 'Sua organização bloqueou essa gravação no Supabase.';
+    if (code === 'tool_error') return 'O Supabase recusou a operação: ' + String(e.message || '').slice(0, 200);
+    if (code === 'server_unavailable' || code === 'upstream_error' || code === 'cancelled') return 'O Supabase não respondeu a tempo. Confira em Últimas operações se ela entrou antes de salvar de novo.';
+    return 'Não foi possível salvar: ' + String((e && e.message) || e).slice(0, 200);
+  }
+
+  document.querySelectorAll('#tj-form').forEach((form) => {
+    const F = (n) => form.elements[n];
+    if (F('f_data') && !F('f_data').value) F('f_data').value = hoje();
+    const atualizarCustos = () => {
+      const f = lerForm();
+      if (F('f_custos')) F('f_custos').value = brlFmt(calcCustos(f && f.qtd > 0 ? f.qtd : 0));
+      dash.draw('previa');
+    };
+    ['f_qtd', 'f_valor'].forEach((n) => { if (F(n)) F(n).addEventListener('input', atualizarCustos); });
+    form.querySelectorAll('input[name="f_sinal"]').forEach((el) => el.addEventListener('change', atualizarCustos));
+    atualizarCustos();
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn && btn.disabled) return;
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.setAttribute('aria-invalid', 'false'));
+      const bad = (name, msg) => { const el = F(name); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } setStatus('erro', msg); };
+
+      const data = String(F('f_data').value || '');
+      const ativo = 'WINZ26';
+      const mercado = String(F('f_mercado').value);
+      const qtd = toNum(F('f_qtd').value);
+      const valor = toNum(F('f_valor').value);
+      const sinal = F('f_sinal').value === 'prejuizo' ? -1 : 1;
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return bad('f_data', 'Escolha a data da operação.');
+      if (!MERCADOS.includes(mercado)) return setStatus('erro', 'Escolha o mercado.');
+      if (qtd == null || !(qtd > 0)) return bad('f_qtd', 'Digite a quantidade de contratos (maior que zero).');
+      if (valor == null || Number.isNaN(valor)) return bad('f_valor', 'Digite o valor do resultado, como 250,00.');
+      const custos = calcCustos(qtd);
+
+      const liquido = Math.round((sinal * valor - custos) * 100) / 100;
+      let sql;
+      try {
+        sql = 'insert into public.trades (data, ativo, mercado, quantidade, custos, resultado) values (' +
+          [lit(data) + '::date', lit(ativo), lit(mercado), sqlNum(qtd), sqlNum(custos), sqlNum(liquido)].join(', ') +
+          ') returning id';
+      } catch (e) { return setStatus('erro', 'Confira os números digitados.'); }
+
+      if (btn) btn.disabled = true;
+      setStatus('salvando', 'Salvando…');
+      try {
+        const mcp = await claude.use('mcp');
+        if (!mcp) { setStatus('erro', 'Esta visualização não consegue gravar no Supabase. Abra o painel no claude.ai ou no app do Claude.'); return; }
+        await mcp.callTool('Supabase', 'execute_sql', { project_id: PROJECT, query: sql }, { cache: false });
+        const fmt = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] }).format('$,.2f');
+        setStatus('ok', 'Salvo: ' + ativo + ' em ' + data.split('-').reverse().join('/') + ', ' + (liquido >= 0 ? '+' : '−') + fmt(Math.abs(liquido)) + '.');
+        ['f_qtd', 'f_valor'].forEach((n) => { if (F(n)) F(n).value = ''; });
+        atualizarCustos();
+        FONTES.forEach((id) => dash.refresh(id));
+      } catch (e) {
+        setStatus('erro', errMsg(e));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  // Capa: uma frase de trader renomado a cada abertura (tradução livre)
+  const FRASES = [
+    { t: 'Não foi o meu pensamento que me fez ganhar muito dinheiro. Foi a minha paciência em esperar.', a: 'Jesse Livermore' },
+    { t: 'Não importa se você está certo ou errado, e sim quanto ganha quando acerta e quanto perde quando erra.', a: 'George Soros' },
+    { t: 'Os elementos de um bom trading são: cortar perdas, cortar perdas e cortar perdas.', a: 'Ed Seykota' },
+    { t: 'O objetivo de um trader de sucesso é fazer os melhores trades. O dinheiro vem em segundo lugar.', a: 'Alexander Elder' },
+    { t: 'Não foque em ganhar dinheiro; foque em proteger o que você tem.', a: 'Paul Tudor Jones' },
+    { t: 'A chave para o sucesso no trading é a disciplina emocional.', a: 'Victor Sperandeo' },
+    { t: 'O trabalho duro do trading está na preparação. O ato de operar deve ser leve.', a: 'Jack Schwager' },
+    { t: 'Faça mais do que funciona e menos do que não funciona.', a: 'Steve Clark' },
+    { t: 'Corte as perdas e deixe os lucros correrem.', a: 'David Ricardo' },
+    { t: 'A consistência que você procura está na sua mente, não no mercado.', a: 'Mark Douglas' }
+  ];
+  const sortear = (n, chave) => {
+    let i = Math.floor(Math.random() * n);
+    try {
+      const ultima = Number(window.localStorage.getItem(chave));
+      if (i === ultima) i = (i + 1) % n;
+      window.localStorage.setItem(chave, String(i));
+    } catch (_) { /* sem armazenamento: segue aleatório */ }
+    return i;
+  };
+  const idx = sortear(FRASES.length, 'tj-ultima-frase');
+
+  dash.draw('frase', (el) => { el.textContent = FRASES[idx].t; });
+  dash.draw('frase-autor', (el) => { el.textContent = FRASES[idx].a; });
+  dash.draw('capa-data', (el) => {
+    el.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  });
+
+  // Paisagens naturais desenhadas, sorteadas a cada abertura
+  const CENAS = [
+    { nome: 'Amanhecer nas montanhas', ceu: ['#1c2541', '#5b4b8a', '#f2a65a'], astro: { cor: '#ffd8a0', y: 0.46, r: 0.07 }, cristas: ['#4a4e7a', '#3a3c63', '#2a2b4a', '#191a2e'], agua: null, estrelas: false, arvores: false },
+    { nome: 'Pôr do sol no mar', ceu: ['#2b1d3f', '#a14d63', '#f6955c'], astro: { cor: '#ffd28a', y: 0.52, r: 0.09 }, cristas: ['#6b3d5c', '#3f2643'], agua: '#2a1f3a', estrelas: false, arvores: false },
+    { nome: 'Floresta na névoa', ceu: ['#7f9a97', '#b9c9c3', '#e6ece6'], astro: { cor: '#f5f7f2', y: 0.3, r: 0.06 }, cristas: ['#8aa29a', '#5f7d72', '#3d5a4f', '#1f3a30'], agua: null, estrelas: false, arvores: true },
+    { nome: 'Lago à noite', ceu: ['#070b1f', '#16214a', '#2d3e78'], astro: { cor: '#f2f2e8', y: 0.24, r: 0.045 }, cristas: ['#24305e', '#18214a', '#0e1533'], agua: '#0b1230', estrelas: true, arvores: true },
+    { nome: 'Dunas no fim de tarde', ceu: ['#d9825b', '#f1b783', '#fbe3c0'], astro: { cor: '#fff2d6', y: 0.38, r: 0.08 }, cristas: ['#d99a6c', '#c27b4e', '#9c5a37', '#6e3b24'], agua: null, estrelas: false, arvores: false },
+    { nome: 'Vale verde', ceu: ['#3f7fbf', '#7fb5e0', '#d6ecf7'], astro: { cor: '#fffbe8', y: 0.2, r: 0.06 }, cristas: ['#7fa8b8', '#4f8a5e', '#2f6b45', '#1a4a2f'], agua: null, estrelas: false, arvores: true }
+  ];
+  const cenaIdx = sortear(CENAS.length, 'tj-ultima-paisagem');
+  const semente = Math.floor(Math.random() * 1e9);
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function crista(rand, W, H, base, amp, rugosidade) {
+    const n = 64; let pts = [];
+    for (let i = 0; i <= n; i++) pts.push(0);
+    let passo = n, escala = amp;
+    pts[0] = (rand() - 0.5) * amp; pts[n] = (rand() - 0.5) * amp;
+    while (passo > 1) {
+      const meio = passo / 2;
+      for (let i = meio; i < n; i += passo) pts[i] = (pts[i - meio] + pts[i + meio]) / 2 + (rand() - 0.5) * escala;
+      escala *= rugosidade; passo = meio;
+    }
+    let d = 'M0 ' + H + ' L0 ' + (base + pts[0]).toFixed(1);
+    for (let i = 1; i <= n; i++) d += ' L' + (W * i / n).toFixed(1) + ' ' + (base + pts[i]).toFixed(1);
+    return d + ' L' + W + ' ' + H + ' Z';
+  }
+
+  dash.draw('paisagem', (el) => {
+    const W = Math.max(320, el.clientWidth || 390), H = Math.max(560, el.clientHeight || 800);
+    const c = CENAS[cenaIdx];
+    const rand = rng(semente);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Paisagem: ' + c.nome);
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k])); return n; };
+    const defs = mk('defs', {});
+    const uid = 'tj' + cenaIdx + '-' + semente;
+    const g = mk('linearGradient', { id: uid + '-ceu', x1: '0', y1: '0', x2: '0', y2: '1' });
+    c.ceu.forEach((cor, i) => g.append(mk('stop', { offset: String(i / (c.ceu.length - 1) * 0.62), 'stop-color': cor })));
+    const halo = mk('radialGradient', { id: uid + '-halo' });
+    halo.append(mk('stop', { offset: '0', 'stop-color': c.astro.cor, 'stop-opacity': '0.55' }), mk('stop', { offset: '1', 'stop-color': c.astro.cor, 'stop-opacity': '0' }));
+    defs.append(g, halo);
+    svg.append(defs, mk('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#' + uid + '-ceu)' }));
+    if (c.estrelas) for (let i = 0; i < 70; i++) svg.append(mk('circle', { cx: (rand() * W).toFixed(1), cy: (rand() * H * 0.45).toFixed(1), r: (rand() * 1.2 + 0.3).toFixed(2), fill: '#fff', opacity: (rand() * 0.6 + 0.2).toFixed(2) }));
+    const ax = W * (0.3 + rand() * 0.4), ay = H * c.astro.y, ar = Math.min(W, H) * c.astro.r;
+    svg.append(mk('circle', { cx: ax, cy: ay, r: ar * 4, fill: 'url(#' + uid + '-halo)' }), mk('circle', { cx: ax, cy: ay, r: ar, fill: c.astro.cor }));
+    const horizonte = H * (c.agua ? 0.6 : 0.5);
+    const n = c.cristas.length;
+    c.cristas.forEach((cor, i) => {
+      const base = horizonte + i * H * (c.agua ? 0.012 : 0.075);
+      const amp = H * (c.agua ? 0.12 : 0.22) * (1 - i * 0.12);
+      svg.append(mk('path', { d: crista(rand, W, H, base, amp, 0.55), fill: cor, opacity: i === 0 ? 0.85 : 1 }));
+      if (c.arvores && i >= n - 2) {
+        const qtd = 40 + Math.floor(rand() * 20);
+        for (let k = 0; k < qtd; k++) {
+          const x = rand() * W, y = base + H * 0.02 + rand() * H * 0.08, h = H * (0.035 + rand() * 0.05) * (i === n - 1 ? 1.4 : 1);
+          svg.append(mk('path', { d: 'M' + x.toFixed(1) + ' ' + (y - h).toFixed(1) + ' L' + (x - h * 0.28).toFixed(1) + ' ' + y.toFixed(1) + ' L' + (x + h * 0.28).toFixed(1) + ' ' + y.toFixed(1) + ' Z', fill: cor }));
+        }
+      }
+    });
+    if (c.agua) {
+      const topo = horizonte + n * H * 0.012 + H * 0.03;
+      svg.append(mk('rect', { x: 0, y: topo, width: W, height: H - topo, fill: c.agua }));
+      for (let k = 0; k < 14; k++) {
+        const y = topo + 8 + k * (H - topo) / 16, larg = ar * (2.2 - k * 0.1) * (0.6 + rand() * 0.6);
+        svg.append(mk('rect', { x: (ax - larg / 2).toFixed(1), y: y.toFixed(1), width: Math.max(4, larg).toFixed(1), height: 2.5, rx: 1.2, fill: c.astro.cor, opacity: (0.55 - k * 0.03).toFixed(2) }));
+      }
+    }
+    el.replaceChildren(svg);
+  });
+
+  // Índices na capa (chips)
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+  const fmtValor = (r) => {
+    const v = Number(r.valor);
+    if (r.unidade === 'R$') return 'R$ ' + loc.format(',.4f')(v);
+    if (r.unidade === 'US$') return 'US$ ' + loc.format(',.2f')(v);
+    return loc.format(',.0f')(v);
+  };
+  const fmtVar = (p) => (p > 0 ? '+' : p < 0 ? '−' : '') + loc.format(',.2f')(Math.abs(p)) + '%';
+  const corVar = (p) => p > 0 ? 'var(--tj-accent)' : p < 0 ? 'var(--tj-loss)' : 'inherit';
+  const mark = (node, src, field, where) => { node.dataset.source = src; node.dataset.field = field; node.dataset.where = where; return node; };
+  const onde = (r) => 'indice=' + encodeURIComponent(String(r.indice));
+  const linkSeguro = (u) => /^https?:\/\//i.test(String(u || '')) ? String(u) : null;
+  const quando = (d) => {
+    const m = (d.meta || []).find((x) => x.label === 'Coletado em');
+    if (!m) return '';
+    const t = new Date(m.value);
+    if (isNaN(t)) return '';
+    return 'Atualizado ' + t.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  dash.draw('capa-indices', (el) => {
+    const d = dash.data('indices');
+    el.replaceChildren();
+    if (d.status !== 'ok') return;
+    ['Ibovespa', 'Mini índice (WINFUT)', 'Dólar'].forEach((nome) => {
+      const r = d.data.find((x) => x.indice === nome);
+      if (!r) return;
+      const chip = document.createElement('span'); chip.className = 'tj-chip';
+      const n = document.createElement('span'); n.textContent = nome === 'Mini índice (WINFUT)' ? 'WIN' : nome;
+      const v = mark(document.createElement('b'), 'indices', 'variacao_pct', onde(r));
+      v.textContent = fmtVar(Number(r.variacao_pct)); v.style.color = corVar(Number(r.variacao_pct));
+      chip.append(n, v); el.append(chip);
+    });
+  });
+
+  function noticiaItem(r, compacto) {
+    const li = document.createElement('li');
+    const url = linkSeguro(r.url);
+    const a = document.createElement(url ? 'a' : 'div');
+    if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    if (!compacto) { const f = document.createElement('span'); f.className = 'tj-fonte'; f.textContent = String(r.fonte || ''); a.append(f, document.createElement('br')); }
+    const t = mark(document.createElement('span'), 'noticias', 'titulo', 'ordem=' + encodeURIComponent(String(r.ordem)));
+    t.textContent = String(r.titulo || '');
+    a.append(t);
+    if (compacto) { const s = document.createElement('small'); s.textContent = String(r.fonte || ''); a.append(s); }
+    li.append(a);
+    return li;
+  }
+
+  dash.draw('capa-noticias', (el) => {
+    const d = dash.data('noticias');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.slice(0, 2).forEach((r) => el.append(noticiaItem(r, true)));
+  });
+
+  dash.draw('noticias', (el) => {
+    const d = dash.data('noticias');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.replaceChildren();
+    if (d.status === 'error') { const li = document.createElement('li'); li.className = 'tj-err'; li.textContent = 'Não foi possível carregar as notícias.'; el.append(li); return; }
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => el.append(noticiaItem(r, false)));
+  });
+
+  dash.draw('news-atualizado', (el) => { const d = dash.data('noticias'); el.textContent = d.status === 'ok' ? quando(d) : '—'; });
+  dash.draw('idx-atualizado', (el) => { const d = dash.data('indices'); el.textContent = d.status === 'ok' ? quando(d) : '—'; });
+
+  dash.draw('indices', (el) => {
+    const d = dash.data('indices');
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'tj-err'; p.textContent = 'Não foi possível carregar os índices.'; el.append(p); return; }
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const p = Number(r.variacao_pct);
+      const card = document.createElement('div'); card.className = 'tj-idx' + (p > 0 ? ' is-up' : p < 0 ? ' is-down' : '');
+      const n = document.createElement('span'); n.className = 'tj-idx-nome'; n.textContent = String(r.indice);
+      const v = mark(document.createElement('span'), 'indices', 'valor', onde(r)); v.className = 'tj-idx-valor'; v.textContent = fmtValor(r);
+      const vr = mark(document.createElement('span'), 'indices', 'variacao_pct', onde(r)); vr.className = 'tj-idx-var'; vr.textContent = fmtVar(p); vr.style.color = corVar(p);
+      card.append(n, v, vr); el.append(card);
+    });
+  });
+
+  // Navegação: capa e abas internas
+  const raiz = () => document.querySelectorAll('.tj');
+  function irPara(aba) {
+    raiz().forEach((r) => {
+      r.classList.toggle('tj--capa', aba === 'capa');
+      r.classList.toggle('tj--aba-indices', aba === 'indices');
+      r.classList.toggle('tj--aba-noticias', aba === 'noticias');
+    });
+    document.querySelectorAll('.tj-nav [data-ir]').forEach((b) => { if (b.dataset.ir === aba) b.setAttribute('aria-current', 'page'); else b.setAttribute('aria-current', 'false'); });
+    if (aba === 'capa') dash.draw('paisagem');
+    try { dash.setLink(aba === 'diario' ? 'topo' : aba === 'capa' ? 'capa' : 'aba-' + aba); } catch (_) {}
+    try { window.scrollTo({ top: 0 }); } catch (_) {}
+  }
+  document.querySelectorAll('[data-capa="entrar"]').forEach((b) => b.addEventListener('click', () => irPara('diario')));
+  document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => irPara(b.dataset.ir)));
+})();
+</script>
