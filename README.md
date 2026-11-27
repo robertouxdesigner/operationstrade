@@ -1,6 +1,6 @@
 # Diário de Trades — web app
 
-App mobile para registrar trades de mini índice (WINZ26), acompanhar a meta diária (2.200 pts / R$ 1.320), ver índices e notícias do mercado. Cada usuário liberado tem o **próprio diário**: um não vê os trades do outro.
+App mobile para registrar trades de mini índice (WINZ26), acompanhar a meta diária (2.200 pts / R$ 1.320). Cada usuário liberado tem o **próprio diário**: um não vê os trades do outro.
 
 ## O que tem nesta pasta
 
@@ -35,7 +35,7 @@ No celular, abra o link e use **Compartilhar → Adicionar à Tela de Início** 
 ## 3. Como os dados funcionam
 
 - **Trades**: tabela `trades`. Cada linha guarda o `user_id` de quem registrou; as regras de segurança (RLS) só deixam cada usuário ler, criar e apagar os próprios trades.
-- **Notícias e índices**: tabelas `noticias` e `indices`, iguais para todos. Uma **tarefa agendada no Claude** lê InfoMoney, Investing.com, InvestNews e TradeMap a cada hora no pregão (seg–sex, 10h07–18h07) e grava nelas. Os índices do TradeMap têm 15 minutos de atraso.
+- **Sem notícias e índices**: o web app não usa mais as tabelas `noticias` e `indices`. A tarefa agendada no Claude que as alimentava foi pausada em 27/11/2026.
 - **Chave no código**: o `index.html` usa a chave *publishable* do Supabase. Ela é feita para ficar no navegador; quem protege os dados são as regras RLS. **Nunca** coloque a chave `service_role` no app.
 - **Custos**: estimados em R$ 0,50 por contrato (ida e volta). Para mudar, altere `CUSTO_POR_CONTRATO` no início do script.
 - **Meta**: `META_RS` e `META_PTS` no início do script.

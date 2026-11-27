@@ -35,10 +35,6 @@ button, input, select, textarea { font: inherit; }
 .logo { width: 28px; height: 28px; flex: none; background: var(--accent); border-radius: var(--r); display: grid; place-items: center; }
 .brand-name { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
 .pill { margin-left: auto; font-size: var(--fs-cap); font-weight: 700; letter-spacing: .06em; color: var(--ink); background: var(--accent); padding: 4px 10px; border-radius: 999px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; }
-.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: var(--fs-cap); font-variant-numeric: tabular-nums; white-space: nowrap;
-  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); }
-.chip span { color: rgba(255,255,255,.75); } .chip b { font-weight: 700; }
 .hero-body { margin-top: auto; animation: sobe .5s ease-out both; }
 .kicker { margin: 0 0 8px; font-size: var(--fs-cap); color: rgba(255,255,255,.75); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .quote { margin: 0; }
@@ -47,13 +43,8 @@ button, input, select, textarea { font: inherit; }
 .quote footer::before { content: "— "; color: var(--accent); }
 .hero-base { display: flex; flex-direction: column; gap: 14px; }
 .glass { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-.glass-news { padding: 10px 14px 4px; }
 .glass-head { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.8); }
 .link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 6px 0; text-transform: uppercase; letter-spacing: .06em; font-size: var(--fs-cap); font-weight: 700; }
-.news-mini { list-style: none; margin: 0; padding: 0; min-height: 96px; }
-.news-mini li + li { border-top: 1px solid rgba(255,255,255,.14); }
-.news-mini a { display: block; padding: 10px 0; color: #fff; text-decoration: none; font-size: var(--fs-body); line-height: 1.35; font-weight: 600; }
-.news-mini small { display: block; margin-top: 2px; font-weight: 400; font-size: var(--fs-cap); color: rgba(255,255,255,.7); }
 .meta-line { margin: 0; text-align: center; font-size: var(--fs-cap); color: rgba(255,255,255,.75); text-transform: uppercase; letter-spacing: .05em; }
 .meta-line b { color: #fff; }
 .cta { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(182,239,124,.25); }
@@ -161,20 +152,9 @@ td.r, th.r { text-align: right; }
 .del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px 8px; }
 .del:hover { color: var(--loss); }
 
-/* Índices e notícias */
-.idx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.idx { background: var(--deep); padding: 12px; display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--slate); min-width: 0; }
-.idx.up { border-left-color: var(--accent); } .idx.down { border-left-color: var(--loss); }
-.idx-nome { font-size: var(--fs-cap); color: var(--muted); font-weight: 700; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.idx .num { font-size: var(--fs-head); }
-.news { list-style: none; margin: 12px 0 0; padding: 0; }
-.news li + li { border-top: 1px solid var(--line); }
-.news a { display: block; padding: 12px 0; color: var(--text); text-decoration: none; line-height: 1.4; font-weight: 600; }
-.fonte { display: inline-block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); background: var(--light); padding: 2px 6px; border-radius: var(--r); }
-
 /* Menu inferior */
 .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: min(612px, calc(100% - 28px)); z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 999px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 6px; border-radius: 999px;
   background: rgba(30,32,37,.85); border: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .nav svg { width: 20px; height: 20px; }
@@ -217,16 +197,11 @@ td.r, th.r { text-align: right; }
     <span class="brand-name">Diário de Trades</span>
     <span class="pill">WINZ26</span>
   </div>
-  <div class="chips" id="capa-chips"></div>
   <div class="hero-body">
     <p class="kicker">Bom pregão · <span id="capa-data"></span></p>
     <blockquote class="quote"><p id="frase"></p><footer id="frase-autor"></footer></blockquote>
   </div>
   <div class="hero-base">
-    <div class="glass glass-news">
-      <div class="glass-head"><span>Notícias do mercado</span><button class="link" type="button" data-ir="noticias">Ver todas</button></div>
-      <ul class="news-mini" id="capa-news"></ul>
-    </div>
     <p class="meta-line">Meta de hoje <b>2.200 pts · R$ 1.320</b></p>
     <button class="cta" type="button" data-ir="diario">Abrir o diário</button>
   </div>
@@ -319,25 +294,11 @@ td.r, th.r { text-align: right; }
         </table>
       </section>
     </section>
-
-    <section id="aba-indices" class="card" hidden>
-      <div class="row"><h2 class="h" style="margin:0">Índices</h2><p class="label" id="idx-quando"></p></div>
-      <div class="idx-grid" id="idx-grid"></div>
-      <p class="label" style="margin-top:12px">Fonte: TradeMap, com atraso de 15 minutos. Atualizado a cada hora durante o pregão.</p>
-    </section>
-
-    <section id="aba-noticias" class="card" hidden>
-      <div class="row"><h2 class="h" style="margin:0">Notícias</h2><p class="label" id="news-quando"></p></div>
-      <ul class="news" id="news-list"></ul>
-      <p class="label" style="margin-top:12px">InfoMoney, Investing.com, InvestNews e TradeMap. Toque para abrir a matéria no site.</p>
-    </section>
   </div>
 
   <nav class="nav" aria-label="Menu do app">
     <button type="button" data-ir="capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Capa</button>
     <button type="button" data-ir="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18l5-6 4 4 7-9"/></svg>Diário</button>
-    <button type="button" data-ir="indices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Índices</button>
-    <button type="button" data-ir="noticias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>Notícias</button>
   </nav>
 </main>
 
@@ -361,7 +322,6 @@ const pad = (n) => String(n).padStart(2, '0');
 const isoDe = (a, m, d) => a + '-' + pad(m + 1) + '-' + pad(d);
 const hojeIso = () => { const d = new Date(); return isoDe(d.getFullYear(), d.getMonth(), d.getDate()); };
 const dataBR = (iso) => iso.split('-').reverse().join('/');
-const linkSeguro = (u) => /^https?:\/\//i.test(String(u || '')) ? String(u) : null;
 const sortear = (n, chave) => { let i = Math.floor(Math.random() * n); try { if (i === Number(localStorage.getItem(chave))) i = (i + 1) % n; localStorage.setItem(chave, String(i)); } catch (_) {} return i; };
 
 /* ===== Frases e paisagens ===== */
@@ -431,7 +391,7 @@ const pintarPaisagens = () => document.querySelectorAll('[data-paisagem]').forEa
 window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(pintarPaisagens, 150); });
 
 /* ===== Estado ===== */
-let trades = [], indices = [], noticias = [];
+let trades = [];
 const cal = (() => { const d = new Date(); return { ano: d.getFullYear(), mes: d.getMonth(), sel: hojeIso() }; })();
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -439,12 +399,10 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 function mostrar(tela) {
   $('tela-login').hidden = tela !== 'login';
   $('tela-capa').hidden = tela !== 'capa';
-  $('tela-app').hidden = !['diario', 'indices', 'noticias'].includes(tela);
+  $('tela-app').hidden = tela !== 'diario';
   if (tela === 'login' || tela === 'capa') requestAnimationFrame(pintarPaisagens);
   if (!$('tela-app').hidden) {
     $('aba-diario').hidden = tela !== 'diario';
-    $('aba-indices').hidden = tela !== 'indices';
-    $('aba-noticias').hidden = tela !== 'noticias';
     document.querySelectorAll('.nav [data-ir]').forEach((b) => b.setAttribute('aria-current', b.dataset.ir === tela ? 'page' : 'false'));
   }
   window.scrollTo({ top: 0 });
@@ -493,48 +451,12 @@ async function carregarTrades() {
   trades = (data || []).map((r) => ({ ...r, resultado: Number(r.resultado) }));
   desenharDiario();
 }
-async function carregarMercado() {
-  const [i, n] = await Promise.all([
-    sb.from('indices').select('*').order('ordem'),
-    sb.from('noticias').select('*').order('ordem')
-  ]);
-  indices = i.data || []; noticias = n.data || [];
-  desenharMercado();
-}
 async function iniciar() {
   $('frase').textContent = FRASES[fraseIdx][0];
   $('frase-autor').textContent = FRASES[fraseIdx][1];
   $('capa-data').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   mostrar('capa');
-  await Promise.all([carregarTrades(), carregarMercado()]);
-}
-
-/* ===== Mercado ===== */
-const fmtIdx = (r) => { const v = Number(r.valor); if (r.unidade === 'R$') return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 4 }); if (r.unidade === 'US$') return 'US$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return n0(v); };
-const fmtPct = (p) => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-const quando = (rows) => { if (!rows.length) return ''; const t = new Date(rows[0].coletado_em); return 'Atualizado ' + t.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
-function itemNoticia(r, compacto) {
-  const li = el('li'), url = linkSeguro(r.url), a = el(url ? 'a' : 'div');
-  if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-  if (!compacto) a.append(el('span', 'fonte', r.fonte), el('br'));
-  a.append(document.createTextNode(r.titulo));
-  if (compacto) a.append(el('small', null, r.fonte));
-  li.append(a); return li;
-}
-function desenharMercado() {
-  const chips = $('capa-chips'); chips.replaceChildren();
-  [['Ibovespa', 'Ibovespa'], ['Mini índice (WINFUT)', 'WIN'], ['Dólar', 'Dólar']].forEach(([nome, curto]) => {
-    const r = indices.find((x) => x.indice === nome); if (!r) return;
-    const p = Number(r.variacao_pct), c = el('span', 'chip'), b = el('b', null, fmtPct(p));
-    b.style.color = p > 0 ? 'var(--accent)' : p < 0 ? 'var(--loss)' : ''; c.append(el('span', null, curto), b); chips.append(c);
-  });
-  $('capa-news').replaceChildren(...noticias.slice(0, 2).map((r) => itemNoticia(r, true)));
-  $('news-list').replaceChildren(...noticias.map((r) => itemNoticia(r, false)));
-  $('news-quando').textContent = quando(noticias); $('idx-quando').textContent = quando(indices);
-  $('idx-grid').replaceChildren(...indices.map((r) => {
-    const p = Number(r.variacao_pct), card = el('div', 'idx' + (p > 0 ? ' up' : p < 0 ? ' down' : ''));
-    card.append(el('span', 'idx-nome', r.indice), el('span', 'num', fmtIdx(r)), el('span', 'num ' + cls(p), fmtPct(p))); return card;
-  }));
+  await carregarTrades();
 }
 
 /* ===== Diário ===== */
