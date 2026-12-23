@@ -155,6 +155,15 @@ tr:last-child td { border-bottom: 0; }
 td.r, th.r { text-align: right; }
 .del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px 8px; }
 .del:hover { color: var(--ink); }
+.edit { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 8px; }
+.edit:hover { color: var(--accent-ink); }
+tr.editando td { background: rgba(182,239,124,.25); }
+#btn-cancelar { margin-top: -2px; }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper input, .field .stepper input[readonly] { flex: 1; min-width: 0; text-align: center; border: 1px solid var(--line); background: var(--field); font-weight: 700; padding: 10px 4px; }
+.stepper button { flex: none; width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--solid); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.stepper button:last-child { background: var(--accent); border-color: var(--accent); }
+.stepper svg { width: 20px; height: 20px; }
 
 /* Menu inferior */
 .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(612px, calc(100% - 28px)); z-index: 10;
@@ -237,7 +246,12 @@ td.r, th.r { text-align: right; }
           <div class="fields">
             <label class="field"><span>Ativo</span><input type="text" value="WINZ26" readonly tabindex="-1" class="fixo"></label>
             <label class="field"><span>Mercado</span><select id="f-mercado"><option>Mini índice</option><option>Ações</option><option>Mini dólar</option><option>Opções</option><option>Cripto</option><option>Outro</option></select></label>
-            <label class="field"><span>Contratos</span><input type="text" inputmode="numeric" id="f-qtd" placeholder="1" autocomplete="off"></label>
+            <div class="field"><label for="f-qtd">Contratos</label>
+              <div class="stepper">
+                <button type="button" id="qtd-menos" aria-label="Diminuir contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <input type="text" id="f-qtd" value="1" readonly tabindex="-1" inputmode="numeric" aria-live="polite">
+                <button type="button" id="qtd-mais" aria-label="Aumentar contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div></div>
           </div>
           <fieldset class="seg">
             <legend>Resultado da operação</legend>
@@ -251,6 +265,7 @@ td.r, th.r { text-align: right; }
           <p class="previa" id="previa" aria-live="polite"></p>
           <p class="hint">Custos estimados em R$ 0,50 por contrato (ida e volta, taxas B3 de day trade). O resultado salvo é o líquido.</p>
           <button class="btn" type="submit" id="btn-salvar">Registrar trade</button>
+          <button class="ghost" type="button" id="btn-cancelar" hidden>Cancelar edição</button>
           <p class="status msg" id="form-status" role="status" aria-live="polite"></p>
         </form>
       </section>
@@ -292,9 +307,10 @@ td.r, th.r { text-align: right; }
       <section class="card">
         <h2 class="h">Últimas operações</h2>
         <table>
-          <thead><tr><th>Data</th><th>Ativo</th><th class="r">Resultado</th><th class="r"><span class="label">Apagar</span></th></tr></thead>
+          <thead><tr><th>Data</th><th>Ativo</th><th class="r">Resultado</th><th class="r" colspan="2">Ações</th></tr></thead>
           <tbody id="ultimas"></tbody>
         </table>
+        <button class="ghost" type="button" id="btn-todas" style="margin-top:12px" hidden></button>
       </section>
     </section>
   </div>
@@ -395,7 +411,7 @@ const pintarPaisagens = () => document.querySelectorAll('[data-paisagem]').forEa
 window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(pintarPaisagens, 150); });
 
 /* ===== Estado ===== */
-let trades = [];
+let trades = [], editando = null, verTodas = false;
 const cal = (() => { const d = new Date(); return { ano: d.getFullYear(), mes: d.getMonth(), sel: hojeIso() }; })();
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -440,9 +456,9 @@ $('btn-tentar').addEventListener('click', () => { msgLogin('', 'Tentando…'); e
 
 /* ===== Dados ===== */
 async function carregarTrades() {
-  const { data, error } = await sb.from('trades').select('id,data,ativo,quantidade,custos,resultado').order('data', { ascending: true }).order('id', { ascending: true });
+  const { data, error } = await sb.from('trades').select('id,data,ativo,mercado,quantidade,custos,resultado').order('data', { ascending: true }).order('id', { ascending: true });
   if (error) { $('frase-resumo').textContent = 'Não foi possível carregar seus trades: ' + error.message; return; }
-  trades = (data || []).map((r) => ({ ...r, resultado: Number(r.resultado) }));
+  trades = (data || []).map((r) => ({ ...r, resultado: Number(r.resultado), custos: Number(r.custos), quantidade: Number(r.quantidade) }));
   desenharDiario();
 }
 async function iniciar() {
@@ -558,18 +574,21 @@ function desenharCurva(dias) {
 
 function desenharUltimas() {
   const tb = $('ultimas'); tb.replaceChildren();
-  const ult = trades.slice(-10).reverse();
-  if (!ult.length) { const tr = el('tr'), td = el('td', 'vazio-msg', 'Nenhuma operação registrada ainda.'); td.colSpan = 4; tr.append(td); tb.append(tr); return; }
+  const ult = (verTodas ? trades : trades.slice(-10)).slice().reverse();
+  const bt = $('btn-todas'); bt.hidden = trades.length <= 10; bt.textContent = verTodas ? 'Mostrar só as 10 últimas' : 'Ver todas as operações (' + trades.length + ')';
+  if (!ult.length) { const tr = el('tr'), td = el('td', 'vazio-msg', 'Nenhuma operação registrada ainda.'); td.colSpan = 5; tr.append(td); tb.append(tr); return; }
   ult.forEach((t) => {
-    const tr = el('tr'), del = el('button', 'del', '×'); del.type = 'button'; del.setAttribute('aria-label', 'Apagar trade de ' + dataBR(t.data));
+    const tr = el('tr', editando && editando.id === t.id ? 'editando' : null), del = el('button', 'del', '×'); del.type = 'button'; del.setAttribute('aria-label', 'Apagar trade de ' + dataBR(t.data));
     del.addEventListener('click', async () => {
       if (del.dataset.confirma !== '1') { del.dataset.confirma = '1'; del.textContent = 'Apagar?'; del.style.color = 'var(--loss)'; setTimeout(() => { del.dataset.confirma = ''; del.textContent = '×'; del.style.color = ''; }, 3000); return; }
       del.disabled = true; const { error } = await sb.from('trades').delete().eq('id', t.id);
       if (error) { del.disabled = false; alertaForm('erro', 'Não foi possível apagar: ' + error.message); return; }
+      if (editando && editando.id === t.id) cancelarEdicao();
       await carregarTrades();
     });
-    const c4 = el('td', 'r'); c4.append(del);
-    tr.append(el('td', 'label', dataBR(t.data).slice(0, 5)), el('td', null, t.ativo), el('td', 'r num ' + cls(t.resultado), signed(t.resultado)), c4);
+    const ed = el('button', 'edit', '✎'); ed.type = 'button'; ed.setAttribute('aria-label', 'Editar trade de ' + dataBR(t.data)); ed.addEventListener('click', () => iniciarEdicao(t));
+    const c3 = el('td', 'r'); c3.append(ed); const c4 = el('td', 'r'); c4.append(del);
+    tr.append(el('td', 'label', dataBR(t.data).slice(0, 5)), el('td', null, t.ativo), el('td', 'r num ' + cls(t.resultado), signed(t.resultado)), c3, c4);
     tb.append(tr);
   });
 }
@@ -625,13 +644,36 @@ $('form-trade').addEventListener('submit', async (ev) => {
   if (v == null || Number.isNaN(v)) { $('f-valor').setAttribute('aria-invalid', 'true'); $('f-valor').focus(); return alertaForm('erro', 'Digite o valor do resultado, como 250,00.'); }
   const c = custosDe(q), liq = Math.round((sinal * v - c) * 100) / 100;
   $('btn-salvar').disabled = true; alertaForm('', 'Salvando…');
-  const { error } = await sb.from('trades').insert({ data: cal.sel, ativo: ATIVO, mercado: $('f-mercado').value, quantidade: q, custos: c, resultado: liq });
+  const linha = { data: cal.sel, mercado: $('f-mercado').value, quantidade: q, custos: c, resultado: liq };
+  const { error } = editando ? await sb.from('trades').update(linha).eq('id', editando.id) : await sb.from('trades').insert({ ...linha, ativo: ATIVO });
   $('btn-salvar').disabled = false;
   if (error) return alertaForm('erro', 'Não foi possível salvar: ' + error.message);
-  alertaForm('ok', 'Salvo: ' + ATIVO + ' em ' + dataBR(cal.sel) + ', ' + signed(liq) + '.');
-  $('f-qtd').value = ''; $('f-valor').value = ''; atualizarPrevia();
+  const foiEdicao = !!editando;
+  sairDaEdicao();
+  alertaForm('ok', (foiEdicao ? 'Alteração salva: ' : 'Salvo: ') + ATIVO + ' em ' + dataBR(linha.data) + ', ' + signed(liq) + '.');
   await carregarTrades();
 });
+const mudarQtd = (d) => { $('f-qtd').value = String(Math.max(1, Math.min(999, (Number($('f-qtd').value) || 1) + d))); atualizarPrevia(); };
+$('qtd-mais').addEventListener('click', () => mudarQtd(1));
+$('qtd-menos').addEventListener('click', () => mudarQtd(-1));
+function sairDaEdicao() {
+  editando = null; $('f-qtd').value = '1'; $('f-valor').value = '';
+  $('t-registrar').textContent = 'Registrar operação'; $('btn-salvar').textContent = 'Registrar trade'; $('btn-cancelar').hidden = true;
+  atualizarPrevia();
+}
+function cancelarEdicao() { sairDaEdicao(); alertaForm('', ''); desenharUltimas(); }
+function iniciarEdicao(t) {
+  editando = t; selecionar(t.data);
+  const bruto = Math.round((t.resultado + t.custos) * 100) / 100;
+  $('f-qtd').value = String(t.quantidade); $('f-valor').value = String(Math.abs(bruto)).replace('.', ',');
+  document.querySelector('input[name="sinal"][value="' + (bruto < 0 ? 'prejuizo' : 'lucro') + '"]').checked = true;
+  if ([...$('f-mercado').options].some((o) => o.value === t.mercado)) $('f-mercado').value = t.mercado;
+  $('t-registrar').textContent = 'Editar operação'; $('btn-salvar').textContent = 'Salvar alteração'; $('btn-cancelar').hidden = false;
+  alertaForm('', ''); atualizarPrevia(); desenharUltimas();
+  $('t-registrar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('btn-cancelar').addEventListener('click', cancelarEdicao);
+$('btn-todas').addEventListener('click', () => { verTodas = !verTodas; desenharUltimas(); });
 atualizarPrevia();
 entrar();
 </script>
