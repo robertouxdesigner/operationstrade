@@ -199,7 +199,7 @@ td.r, th.r { text-align: right; }
     <blockquote class="quote"><p id="frase"></p><footer id="frase-autor"></footer></blockquote>
   </div>
   <div class="hero-base">
-    <p class="meta-line">Meta de hoje <b>2.200 pts · R$ 1.320</b></p>
+    <p class="meta-line">Meta de hoje <b>2.200 pts · R$ 440</b></p>
     <button class="cta" type="button" data-ir="diario">Abrir o diário</button>
   </div>
 </section>
@@ -256,7 +256,7 @@ td.r, th.r { text-align: right; }
       </section>
 
       <section class="card meta" aria-labelledby="t-meta">
-        <div class="row"><h2 class="h" id="t-meta" style="margin:0">Meta do dia</h2><span class="label num">2.200 pts · R$ 1.320</span></div>
+        <div class="row"><h2 class="h" id="t-meta" style="margin:0">Meta do dia</h2><span class="label num">2.200 pts · R$ 440</span></div>
         <div class="row" style="margin-top:12px"><span class="num big" id="meta-hoje">—</span><span class="num" id="meta-pct" style="font-size:var(--fs-head)">—</span></div>
         <div class="bar" role="img" id="meta-barra" aria-label="Progresso da meta do dia"><div></div></div>
         <p class="label" id="meta-status" style="font-size:var(--fs-body)"></p>
@@ -279,7 +279,7 @@ td.r, th.r { text-align: right; }
       <section class="card dark">
         <h2 class="h">Meta × alcançado</h2>
         <p class="label" id="graf-meta-resumo">Resultado de cada dia operado comparado com a meta diária. Toque no gráfico para ver cada dia.</p>
-        <div class="legenda"><span><i class="alvo"></i>Meta do dia (R$ 1.320)</span><span><i></i>Alcançado no dia</span></div>
+        <div class="legenda"><span><i class="alvo"></i>Meta do dia (R$ 440)</span><span><i></i>Alcançado no dia</span></div>
         <div class="chart" id="graf-meta"></div>
       </section>
 
@@ -310,7 +310,7 @@ td.r, th.r { text-align: right; }
 const SUPABASE_URL = 'https://oczmmocbqexpqwowevbs.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_JKaLQIoWt_PJLF6AZ-LBqQ_hwV8_M1p'; // chave pública: os dados são protegidos pelas regras (RLS) do banco
 const ATIVO = 'WINZ26';
-const META_RS = 1320, META_PTS = 2200;
+const META_RS = 440, META_PTS = 2200; // 100 pts = R$ 20,00
 const CUSTO_POR_CONTRATO = 0.5;
 const TURNSTILE_SITEKEY = ''; // chave PÚBLICA do Cloudflare Turnstile (CAPTCHA). Deixe vazio enquanto o CAPTCHA estiver desligado no Supabase.
 
@@ -497,7 +497,7 @@ function desenharGraficoMeta(dias) {
   if (!pts.length) { box.append(el('p', 'vazio-msg', 'O gráfico aparece depois do primeiro trade.')); return; }
   const W = Math.max(280, box.clientWidth || 340), H = 210, m = { t: 12, r: 14, b: 26, l: 58 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const menor = Math.min(0, ...pts.map((p) => p.dia)), maior = Math.max(META_RS, ...pts.map((p) => p.dia));
-  const passo = [500, 1000, 2000, 2500, 5000, 10000, 25000, 50000, 100000].find((v) => (maior - menor) / v <= 4) || Math.ceil((maior - menor) / 4);
+  const passo = [100, 200, 500, 1000, 2000, 2500, 5000, 10000, 25000, 50000, 100000].find((v) => (maior - menor) / v <= 4) || Math.ceil((maior - menor) / 4);
   const ymin = Math.floor(menor / passo) * passo, ymax = Math.ceil(maior / passo) * passo;
   const x = (i) => m.l + (pts.length === 1 ? iw / 2 : i / (pts.length - 1) * iw), y = (v) => m.t + ih - (v - ymin) / (ymax - ymin) * ih;
   const NS = 'http://www.w3.org/2000/svg', mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };

@@ -1,6 +1,6 @@
 # Diário de Trades — web app
 
-App mobile para registrar trades de mini índice (WINZ26), acompanhar a meta diária (2.200 pts / R$ 1.320). Cada usuário liberado tem o **próprio diário**: um não vê os trades do outro.
+App mobile para registrar trades de mini índice (WINZ26), acompanhar a meta diária (2.200 pts / R$ 440). Cada usuário liberado tem o **próprio diário**: um não vê os trades do outro.
 
 ## O que tem nesta pasta
 
