@@ -122,6 +122,13 @@ button, input, select, textarea { font: inherit; }
 .cal-day.sel { background: var(--accent); color: var(--ink); font-weight: 700; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); }
 .dot.vazio { background: transparent; }
+.dot.nota { background: #f08a1c; }
+.cal-day.sel .dot.nota { background: #c4600a; }
+.dots { display: flex; gap: 3px; align-items: center; min-height: 7px; }
+.field.nota textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.field.nota textarea:focus { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+.nota-tag { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f08a1c; margin-right: 6px; vertical-align: middle; }
+.resumo-txt { width: 100%; min-height: 160px; font: inherit; font-size: 14px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin: 10px 0; resize: vertical; }
 .cal-day.sel .dot { background: var(--ink); }
 .cal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .cal-info { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; } .cal-info b { color: var(--ink); }
@@ -262,6 +269,7 @@ tr.editando td { background: rgba(182,239,124,.25); }
             <label class="field"><span>Valor (R$)</span><input type="text" inputmode="decimal" id="f-valor" placeholder="250,00" autocomplete="off"></label>
             <label class="field"><span>Custos (automático)</span><input type="text" id="f-custos" value="R$ 0,00" readonly tabindex="-1"></label>
           </div>
+          <label class="field nota"><span>Anotação do dia (opcional)</span><textarea id="f-nota" rows="3" maxlength="2000" placeholder="O que você viu, sentiu ou aprendeu nesta operação?"></textarea></label>
           <p class="previa" id="previa" aria-live="polite"></p>
           <p class="hint">Custos estimados em R$ 0,50 por contrato (ida e volta, taxas B3 de day trade). O resultado salvo é o líquido.</p>
           <button class="btn" type="submit" id="btn-salvar">Registrar trade</button>
@@ -302,6 +310,14 @@ tr.editando td { background: rgba(182,239,124,.25); }
         <h2 class="h">Curva de capital</h2>
         <p class="label">Resultado acumulado por dia de operação. Toque no gráfico para ver cada dia.</p>
         <div class="chart" id="curva"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="h">Resumo de anotações do mês</h2>
+        <p class="label" id="resumo-mes-titulo"></p>
+        <textarea class="resumo-txt" id="resumo-txt" readonly aria-label="Anotações do mês reunidas"></textarea>
+        <button class="btn" type="button" id="btn-copiar">Copiar anotações do mês</button>
+        <p class="status msg" id="copia-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="card">
@@ -456,7 +472,7 @@ $('btn-tentar').addEventListener('click', () => { msgLogin('', 'Tentando…'); e
 
 /* ===== Dados ===== */
 async function carregarTrades() {
-  const { data, error } = await sb.from('trades').select('id,data,ativo,mercado,quantidade,custos,resultado').order('data', { ascending: true }).order('id', { ascending: true });
+  const { data, error } = await sb.from('trades').select('id,data,ativo,mercado,quantidade,custos,resultado,observacoes').order('data', { ascending: true }).order('id', { ascending: true });
   if (error) { $('frase-resumo').textContent = 'Não foi possível carregar seus trades: ' + error.message; return; }
   trades = (data || []).map((r) => ({ ...r, resultado: Number(r.resultado), custos: Number(r.custos), quantidade: Number(r.quantidade) }));
   desenharDiario();
@@ -588,10 +604,29 @@ function desenharUltimas() {
     });
     const ed = el('button', 'edit', '✎'); ed.type = 'button'; ed.setAttribute('aria-label', 'Editar trade de ' + dataBR(t.data)); ed.addEventListener('click', () => iniciarEdicao(t));
     const c3 = el('td', 'r'); c3.append(ed); const c4 = el('td', 'r'); c4.append(del);
-    tr.append(el('td', 'label', dataBR(t.data).slice(0, 5)), el('td', null, t.ativo), el('td', 'r num ' + cls(t.resultado), signed(t.resultado)), c3, c4);
+    const cd = el('td', 'label'); if (t.observacoes) { const nt = el('i', 'nota-tag'); nt.title = t.observacoes; cd.append(nt); } cd.append(document.createTextNode(dataBR(t.data).slice(0, 5)));
+    tr.append(cd, el('td', null, t.ativo), el('td', 'r num ' + cls(t.resultado), signed(t.resultado)), c3, c4);
     tb.append(tr);
   });
 }
+
+/* ===== Anotações ===== */
+const notasDe = (iso) => trades.filter((t) => t.data === iso && t.observacoes && t.observacoes.trim());
+function textoDoMes() {
+  const pref = cal.ano + '-' + String(cal.mes + 1).padStart(2, '0');
+  return trades.filter((t) => t.data.startsWith(pref) && t.observacoes && t.observacoes.trim())
+    .map((t) => dataBR(t.data) + ' · ' + t.ativo + ' · ' + signed(t.resultado).replace(/\u00a0/g, ' ') + '\n' + t.observacoes.trim()).join('\n\n');
+}
+function desenharResumoMes() {
+  const txt = textoDoMes(), n = txt ? txt.split('\n\n').length : 0;
+  $('resumo-mes-titulo').textContent = MESES[cal.mes] + ' ' + cal.ano + ' · ' + (n ? n + (n === 1 ? ' anotação' : ' anotações') : 'nenhuma anotação') + '. Troque o mês no calendário.';
+  $('resumo-txt').value = txt; $('btn-copiar').disabled = !txt;
+}
+$('btn-copiar').addEventListener('click', async () => {
+  const txt = $('resumo-txt').value, s = $('copia-status');
+  try { await navigator.clipboard.writeText(txt); } catch (_) { $('resumo-txt').select(); try { document.execCommand('copy'); } catch (__) {} }
+  s.className = 'status msg ok'; s.textContent = 'Copiado. Cole onde quiser.';
+});
 
 /* ===== Calendário ===== */
 function desenharCalendario() {
@@ -601,15 +636,17 @@ function desenharCalendario() {
   const primeiro = new Date(cal.ano, cal.mes, 1).getDay(), total = new Date(cal.ano, cal.mes + 1, 0).getDate();
   for (let i = 0; i < primeiro; i++) grid.append(el('span'));
   for (let d = 1; d <= total; d++) {
-    const iso = isoDe(cal.ano, cal.mes, d), tem = dias.has(iso), b = el('button', 'cal-day' + (iso === hoje ? ' hoje' : '') + (iso === cal.sel ? ' sel' : ''));
-    b.type = 'button'; b.setAttribute('aria-pressed', iso === cal.sel); b.setAttribute('aria-label', d + ' de ' + MESES[cal.mes] + (tem ? ', com entrada' : ''));
-    b.append(el('span', null, String(d)), el('i', 'dot' + (tem ? '' : ' vazio')));
+    const iso = isoDe(cal.ano, cal.mes, d), tem = dias.has(iso), temNota = notasDe(iso).length > 0, b = el('button', 'cal-day' + (iso === hoje ? ' hoje' : '') + (iso === cal.sel ? ' sel' : ''));
+    b.type = 'button'; b.setAttribute('aria-pressed', iso === cal.sel); b.setAttribute('aria-label', d + ' de ' + MESES[cal.mes] + (tem ? ', com entrada' : '') + (temNota ? ', com anotação' : ''));
+    const dots = el('span', 'dots'); dots.append(el('i', 'dot' + (tem ? '' : ' vazio'))); if (temNota) dots.append(el('i', 'dot nota'));
+    b.append(el('span', null, String(d)), dots);
     b.addEventListener('click', () => { selecionar(iso); $('calendario').open = false; });
     grid.append(b);
   }
   const r = dias.get(cal.sel);
   const info = $('cal-info'); info.replaceChildren(el('b', null, dataBR(cal.sel)), document.createTextNode(r ? ' · ' + r.trades + (r.trades === 1 ? ' trade · ' : ' trades · ') : ' · sem entrada'));
   if (r) info.append(el('b', cls(r.resultado), signed(r.resultado)));
+  desenharResumoMes();
   const res = $('cal-resumo'); res.replaceChildren(el('b', null, (cal.sel === hoje ? 'Hoje, ' : '') + dataBR(cal.sel)));
   if (r) res.append(el('i', 'dot'), el('span', cls(r.resultado), signed(r.resultado))); else res.append(el('span', null, 'sem entrada'));
 }
@@ -644,7 +681,7 @@ $('form-trade').addEventListener('submit', async (ev) => {
   if (v == null || Number.isNaN(v)) { $('f-valor').setAttribute('aria-invalid', 'true'); $('f-valor').focus(); return alertaForm('erro', 'Digite o valor do resultado, como 250,00.'); }
   const c = custosDe(q), liq = Math.round((sinal * v - c) * 100) / 100;
   $('btn-salvar').disabled = true; alertaForm('', 'Salvando…');
-  const linha = { data: cal.sel, mercado: $('f-mercado').value, quantidade: q, custos: c, resultado: liq };
+  const linha = { data: cal.sel, mercado: $('f-mercado').value, quantidade: q, custos: c, resultado: liq, observacoes: $('f-nota').value.trim() || null };
   const { error } = editando ? await sb.from('trades').update(linha).eq('id', editando.id) : await sb.from('trades').insert({ ...linha, ativo: ATIVO });
   $('btn-salvar').disabled = false;
   if (error) return alertaForm('erro', 'Não foi possível salvar: ' + error.message);
@@ -657,7 +694,7 @@ const mudarQtd = (d) => { $('f-qtd').value = String(Math.max(1, Math.min(999, (N
 $('qtd-mais').addEventListener('click', () => mudarQtd(1));
 $('qtd-menos').addEventListener('click', () => mudarQtd(-1));
 function sairDaEdicao() {
-  editando = null; $('f-qtd').value = '1'; $('f-valor').value = '';
+  editando = null; $('f-qtd').value = '1'; $('f-valor').value = ''; $('f-nota').value = '';
   $('t-registrar').textContent = 'Registrar operação'; $('btn-salvar').textContent = 'Registrar trade'; $('btn-cancelar').hidden = true;
   atualizarPrevia();
 }
@@ -668,6 +705,7 @@ function iniciarEdicao(t) {
   $('f-qtd').value = String(t.quantidade); $('f-valor').value = String(Math.abs(bruto)).replace('.', ',');
   document.querySelector('input[name="sinal"][value="' + (bruto < 0 ? 'prejuizo' : 'lucro') + '"]').checked = true;
   if ([...$('f-mercado').options].some((o) => o.value === t.mercado)) $('f-mercado').value = t.mercado;
+  $('f-nota').value = t.observacoes || '';
   $('t-registrar').textContent = 'Editar operação'; $('btn-salvar').textContent = 'Salvar alteração'; $('btn-cancelar').hidden = false;
   alertaForm('', ''); atualizarPrevia(); desenharUltimas();
   $('t-registrar').scrollIntoView({ behavior: 'smooth', block: 'start' });
