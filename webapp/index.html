@@ -66,6 +66,7 @@ button, input, select, textarea { font: inherit; }
 .card { background: var(--panel); border-radius: var(--r); padding: 18px; min-width: 0; }
 .top { display: flex; align-items: center; gap: 10px; }
 .top .brand-name { text-shadow: none; }
+#captcha { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 50; }
 .sair { margin-left: auto; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: var(--fs-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
 .sub { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-body); line-height: 1.5; }
 .sub b { color: var(--text); }
@@ -143,6 +144,10 @@ button, input, select, textarea { font: inherit; }
 .chart svg { display: block; width: 100%; touch-action: pan-y; }
 .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 4px 8px; font-size: var(--fs-cap); white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .tip span { color: var(--muted); }
+.legenda { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: var(--fs-cap); color: var(--muted); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { width: 18px; border-top: 2px solid var(--accent); }
+.legenda i.alvo { border-top: 2px dashed var(--light); }
 .vazio-msg { color: var(--muted); padding: 24px 12px; text-align: center; margin: 0; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-size: var(--fs-cap); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 4px 4px 8px; border-bottom: 1px solid var(--line); }
@@ -165,6 +170,7 @@ td.r, th.r { text-align: right; }
 <body>
 
 <!-- Tela de login -->
+<div id="captcha"></div>
 <section class="hero" id="tela-login" hidden>
   <div class="hero-bg" data-paisagem aria-hidden="true"></div>
   <div class="brand">
@@ -174,16 +180,8 @@ td.r, th.r { text-align: right; }
   <div class="hero-body">
     <div class="glass login-card">
       <h1>Bem-vindo à sala do mini índice</h1>
-      <p id="login-texto">Entre com o e-mail liberado para você. Vamos enviar um link de acesso.</p>
-      <form id="form-email" class="form" novalidate>
-        <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="E-mail" required>
-        <button class="cta" type="submit" id="btn-email">Enviar link de acesso</button>
-      </form>
-      <form id="form-codigo" class="form" novalidate hidden>
-        <input type="text" id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código do e-mail (opcional)" aria-label="Código do e-mail">
-        <button class="cta" type="submit">Entrar com o código</button>
-        <button class="ghost" type="button" id="btn-voltar">Usar outro e-mail</button>
-      </form>
+      <p id="login-texto">Não foi possível abrir o seu diário agora.</p>
+      <button class="cta" type="button" id="btn-tentar">Tentar de novo</button>
       <p class="msg" id="login-msg" role="status" aria-live="polite"></p>
     </div>
   </div>
@@ -216,7 +214,6 @@ td.r, th.r { text-align: right; }
         <div class="top">
           <span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 12l4-4 3 3 5-6" fill="none" stroke="#16181c" stroke-width="2.2" stroke-linecap="square"/></svg></span>
           <span class="brand-name">Diário de Trades</span>
-          <button class="sair" type="button" id="btn-sair">Sair</button>
         </div>
         <p class="sub" id="frase-resumo">Carregando seu diário…</p>
       </header>
@@ -281,6 +278,13 @@ td.r, th.r { text-align: right; }
       </div>
 
       <section class="card">
+        <h2 class="h">Meta × alcançado</h2>
+        <p class="label" id="graf-meta-resumo">Resultado de cada dia operado comparado com a meta diária. Toque no gráfico para ver cada dia.</p>
+        <div class="legenda"><span><i class="alvo"></i>Meta do dia (R$ 1.320)</span><span><i></i>Alcançado no dia</span></div>
+        <div class="chart" id="graf-meta"></div>
+      </section>
+
+      <section class="card">
         <h2 class="h">Curva de capital</h2>
         <p class="label">Resultado acumulado por dia de operação. Toque no gráfico para ver cada dia.</p>
         <div class="chart" id="curva"></div>
@@ -309,6 +313,7 @@ const SUPABASE_KEY = 'sb_publishable_JKaLQIoWt_PJLF6AZ-LBqQ_hwV8_M1p'; // chave 
 const ATIVO = 'WINZ26';
 const META_RS = 1320, META_PTS = 2200;
 const CUSTO_POR_CONTRATO = 0.5;
+const TURNSTILE_SITEKEY = ''; // chave PÚBLICA do Cloudflare Turnstile (CAPTCHA). Deixe vazio enquanto o CAPTCHA estiver desligado no Supabase.
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
 const $ = (id) => document.getElementById(id);
@@ -403,46 +408,36 @@ function mostrar(tela) {
   if (tela === 'login' || tela === 'capa') requestAnimationFrame(pintarPaisagens);
   if (!$('tela-app').hidden) {
     $('aba-diario').hidden = tela !== 'diario';
+    if (tela === 'diario') { const dias = porDia(); desenharGraficoMeta(dias); desenharCurva(dias); }
     document.querySelectorAll('.nav [data-ir]').forEach((b) => b.setAttribute('aria-current', b.dataset.ir === tela ? 'page' : 'false'));
   }
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.ir)));
 
-/* ===== Login (somente e-mails liberados) ===== */
-let emailAtual = '';
-$('form-email').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const email = $('email').value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msgLogin('erro', 'Digite um e-mail válido.'); return; }
-  $('btn-email').disabled = true; msgLogin('', 'Enviando…');
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-  $('btn-email').disabled = false;
-  if (error) {
-    const naoLiberado = /signups not allowed|not found|otp_disabled|user not found/i.test(error.message);
-    msgLogin('erro', naoLiberado ? 'Este e-mail ainda não foi liberado. Peça acesso ao administrador.' : 'Não foi possível enviar: ' + error.message);
-    return;
-  }
-  emailAtual = email;
-  $('form-email').hidden = true; $('form-codigo').hidden = false;
-  $('login-texto').textContent = 'Enviamos um link para ' + email + '. Abra o e-mail neste aparelho e toque no link. Se o e-mail trouxer um código, digite abaixo.';
-  msgLogin('ok', 'E-mail enviado.');
-});
-$('form-codigo').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const token = $('codigo').value.replace(/\D/g, '');
-  if (token.length < 6) { msgLogin('erro', 'Digite o código de 6 dígitos do e-mail.'); return; }
-  const { error } = await sb.auth.verifyOtp({ email: emailAtual, token, type: 'email' });
-  if (error) msgLogin('erro', 'Código inválido ou expirado. Peça um novo.');
-});
-$('btn-voltar').addEventListener('click', () => { $('form-email').hidden = false; $('form-codigo').hidden = true; msgLogin('', ''); $('login-texto').textContent = 'Entre com o e-mail liberado para você. Vamos enviar um link de acesso.'; });
+/* ===== Acesso livre: cada aparelho recebe um diário próprio, sem e-mail ===== */
 function msgLogin(tipo, txt) { const m = $('login-msg'); m.className = 'msg ' + tipo; m.textContent = txt; }
-$('btn-sair').addEventListener('click', async () => { await sb.auth.signOut(); });
-
-sb.auth.onAuthStateChange((evento, sessao) => {
-  if (sessao && sessao.user) { if (!window.__logado) { window.__logado = true; setTimeout(iniciar, 0); } }
-  else { window.__logado = false; mostrar('login'); }
-});
+let captchaId = null;
+function tokenCaptcha() {
+  if (!TURNSTILE_SITEKEY) return Promise.resolve(undefined);
+  return new Promise((ok, falha) => {
+    const rodar = () => {
+      const opts = { sitekey: TURNSTILE_SITEKEY, appearance: 'interaction-only', callback: ok, 'error-callback': () => falha(new Error('Falha na verificação de segurança (CAPTCHA).')), 'timeout-callback': () => falha(new Error('A verificação de segurança expirou.')) };
+      if (captchaId != null) { window.turnstile.reset(captchaId); } else { captchaId = window.turnstile.render('#captcha', opts); }
+    };
+    if (window.turnstile) return rodar();
+    const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    sc.onload = rodar; sc.onerror = () => falha(new Error('Não foi possível carregar a verificação de segurança.')); document.head.append(sc);
+  });
+}
+async function entrar() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { const captchaToken = await tokenCaptcha(); const { error } = await sb.auth.signInAnonymously(captchaToken ? { options: { captchaToken } } : undefined); if (error) throw error; }
+  } catch (e) { mostrar('login'); msgLogin('erro', 'Detalhe: ' + (e.message || e)); return; }
+  iniciar();
+}
+$('btn-tentar').addEventListener('click', () => { msgLogin('', 'Tentando…'); entrar(); });
 
 /* ===== Dados ===== */
 async function carregarTrades() {
@@ -494,7 +489,42 @@ function desenharDiario() {
   const batidas = [...dias.values()].filter((x) => x.resultado >= META_RS).length;
   $('meta-hist').textContent = 'Meta batida em ' + batidas + ' de ' + dias.size + ' dias operados.';
 
-  desenharCurva(dias); desenharUltimas(); desenharCalendario();
+  desenharGraficoMeta(dias); desenharCurva(dias); desenharUltimas(); desenharCalendario();
+}
+
+function desenharGraficoMeta(dias) {
+  const box = $('graf-meta'); box.replaceChildren();
+  const pts = [...dias.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([data, v]) => ({ data, dia: v.resultado }));
+  if (!pts.length) { box.append(el('p', 'vazio-msg', 'O gráfico aparece depois do primeiro trade.')); return; }
+  const W = Math.max(280, box.clientWidth || 340), H = 210, m = { t: 12, r: 14, b: 26, l: 58 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const menor = Math.min(0, ...pts.map((p) => p.dia)), maior = Math.max(META_RS, ...pts.map((p) => p.dia));
+  const passo = [500, 1000, 2000, 2500, 5000, 10000, 25000, 50000, 100000].find((v) => (maior - menor) / v <= 4) || Math.ceil((maior - menor) / 4);
+  const ymin = Math.floor(menor / passo) * passo, ymax = Math.ceil(maior / passo) * passo;
+  const x = (i) => m.l + (pts.length === 1 ? iw / 2 : i / (pts.length - 1) * iw), y = (v) => m.t + ih - (v - ymin) / (ymax - ymin) * ih;
+  const NS = 'http://www.w3.org/2000/svg', mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const texto = (a, s) => { const t = mk('text', { 'font-size': 11, fill: '#a1a5ae', ...a }); t.textContent = s; return t; };
+  const batidas = pts.filter((p) => p.dia >= META_RS).length;
+  const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `Meta diária de ${brl(META_RS)} comparada com o resultado de cada dia. Meta batida em ${batidas} de ${pts.length} dias operados.` });
+  for (let v = ymin; v <= ymax; v += passo) { const yy = y(v); svg.append(mk('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: '#353840' }), texto({ x: m.l - 8, y: yy + 4, 'text-anchor': 'end' }, (v < 0 ? '−' : '') + 'R$ ' + n0(Math.abs(v)))); }
+  if (ymin < 0) svg.append(mk('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: '#6a6e78' }));
+  const passos = Math.max(1, Math.ceil(pts.length / Math.max(2, Math.floor(iw / 70))));
+  const ultimo = pts.length - 1;
+  pts.forEach((p, i) => { if (i === ultimo || (i % passos === 0 && ultimo - i >= passos)) svg.append(texto({ x: x(i), y: H - 6, 'text-anchor': pts.length === 1 ? 'middle' : i === 0 ? 'start' : i === ultimo ? 'end' : 'middle' }, p.data.slice(8, 10) + '/' + p.data.slice(5, 7))); });
+  svg.append(mk('line', { x1: m.l, x2: W - m.r, y1: y(META_RS), y2: y(META_RS), stroke: '#c5c8ce', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+  if (pts.length > 1) svg.append(mk('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.dia).toFixed(1)).join(' '), fill: 'none', stroke: '#b6ef7c', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  pts.forEach((p, i) => { if (p.dia >= META_RS || pts.length === 1) svg.append(mk('circle', { cx: x(i), cy: y(p.dia), r: 4, fill: '#b6ef7c', stroke: '#1e2025', 'stroke-width': 2 })); });
+  const dot = mk('circle', { r: 5, fill: '#b6ef7c', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }); svg.append(dot);
+  const tip = el('div', 'tip'); tip.hidden = true; box.append(svg, tip);
+  const mostrarPonto = (ev) => {
+    const rect = svg.getBoundingClientRect(), px = (ev.clientX - rect.left) * W / rect.width;
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((px - m.l) / (iw || 1) * (pts.length - 1)))), p = pts[i], dif = p.dia - META_RS;
+    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(p.dia)); dot.setAttribute('visibility', 'visible');
+    tip.replaceChildren(el('span', null, dataBR(p.data)), el('div', cls(p.dia), 'Alcançado: ' + signed(p.dia) + ' (' + n1(p.dia / META_RS * 100) + '%)'), el('div', null, dif >= 0 ? 'Meta batida' : 'Faltaram ' + brl(-dif)));
+    tip.hidden = false; const k = rect.width / W; let left = x(i) * k + 10; if (left + tip.offsetWidth > box.clientWidth) left = x(i) * k - tip.offsetWidth - 10;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, y(p.dia) * k - tip.offsetHeight - 8) + 'px';
+  };
+  svg.addEventListener('pointermove', mostrarPonto); svg.addEventListener('pointerdown', mostrarPonto);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; dot.setAttribute('visibility', 'hidden'); });
 }
 
 function desenharCurva(dias) {
@@ -604,6 +634,7 @@ $('form-trade').addEventListener('submit', async (ev) => {
   await carregarTrades();
 });
 atualizarPrevia();
+entrar();
 </script>
 </body>
 </html>
