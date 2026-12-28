@@ -92,6 +92,17 @@ button, input, select, textarea { font: inherit; }
 .esub::-webkit-scrollbar { display: none; }
 .esub-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .esub-wrap .esub { flex: 1 1 auto; min-width: 0; scroll-behavior: smooth; padding-bottom: 2px; }
+.e-car { padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.e-car-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
+.e-car-faixa { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.e-car-faixa::-webkit-scrollbar { display: none; }
+.e-car-faixa:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.e-car-item { flex: 0 0 100%; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+.e-car-item img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--r); background: var(--field); cursor: zoom-in; }
+.e-car-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.e-car-pts { display: flex; gap: 8px; align-items: center; }
+.e-car-pts button { width: 12px; height: 12px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
+.e-car-pts button[aria-pressed="true"] { background: var(--accent); width: 26px; border-radius: 999px; box-shadow: 0 0 0 1px var(--accent-ink); }
 .esub-seta { flex: 0 0 auto; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--solid); color: var(--ink); cursor: pointer; }
 .esub-seta svg { width: 20px; height: 20px; } .esub-seta:disabled { opacity: .35; cursor: default; }
 .esub button { flex: 0 0 auto; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -977,7 +988,8 @@ const ESCOLINHA = [
   { id: 'setups', rotulo: '24 setups de entrada', montar: () => montarSetups($('escola-conteudo')) },
   { id: 'caderno', rotulo: 'Caderno de Trade', montar: () => montarCaderno($('escola-conteudo')) },
   { id: 'rotina', rotulo: 'Rotina 9h–9h15', montar: () => montarRotina($('escola-conteudo')) },
-      { id: 'escadinha', rotulo: 'Escadinha de ordens', montar: () => montarEscadinha($('escola-conteudo')) },
+  { id: 'escadinha', rotulo: 'Escadinha de ordens', montar: () => montarEscadinha($('escola-conteudo')) },
+  { id: 'bancos', rotulo: 'Como os bancos criam dinheiro', montar: () => montarBancos($('escola-conteudo')) },
 ];
 let escolaAtual = ESCOLINHA[0].id, escolaMontada = null;
 function abrirEscola(id) {

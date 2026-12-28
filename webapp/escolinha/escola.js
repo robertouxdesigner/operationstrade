@@ -301,3 +301,35 @@ function montarEscadinha(raiz) {
   raiz.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-t]'); if (!b) return; est[b.dataset.t] = +b.dataset.v; raiz.querySelectorAll(`button[data-t="${b.dataset.t}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); av(); });
   raiz.querySelectorAll('input[name=t-op]').forEach((i) => i.addEventListener('change', av));
 }
+
+function montarBancos(raiz) {
+  const N = 5, fotos = Array.from({ length: N }, (_, i) => `escolinha/img/bancos-${i + 1}.jpg`);
+  raiz.innerHTML = `
+    <section class="card e-car" aria-roledescription="carrossel" aria-label="Como os bancos criam dinheiro, em quadrinhos">
+      <div class="e-car-top"><b>Como os bancos criam dinheiro</b><span class="num" id="b-cont" aria-live="polite">1 / ${N}</span></div>
+      <div class="e-car-faixa" id="b-faixa" tabindex="0" aria-label="Quadrinhos">
+        ${fotos.map((f, i) => `<figure class="e-car-item" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${N}"><img src="${f}" alt="Quadrinho ${i + 1} de ${N}: como os bancos criam dinheiro" loading="${i ? 'lazy' : 'eager'}" decoding="async"></figure>`).join('')}
+      </div>
+      <div class="e-car-nav">
+        <button type="button" class="esub-seta" id="b-ant" aria-label="Quadrinho anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="e-car-pts" id="b-pts" role="group" aria-label="Ir para o quadrinho">${fotos.map((_, i) => `<button type="button" data-i="${i}" aria-label="Quadrinho ${i + 1}" aria-pressed="${i === 0}"></button>`).join('')}</div>
+        <button type="button" class="esub-seta" id="b-prox" aria-label="Próximo quadrinho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+    <dialog id="b-zoom" class="e-zoom" aria-label="Quadrinho ampliado"><img id="b-zoom-img" alt=""><button type="button" class="ghost" id="b-zoom-x">Fechar</button></dialog>`;
+  const faixa = raiz.querySelector('#b-faixa'), cont = raiz.querySelector('#b-cont'), pts = raiz.querySelectorAll('#b-pts button');
+  const atual = () => Math.max(0, Math.min(N - 1, Math.round(faixa.scrollLeft / faixa.clientWidth)));
+  const ir = (i) => faixa.scrollTo({ left: Math.max(0, Math.min(N - 1, i)) * faixa.clientWidth, behavior: 'smooth' });
+  const marca = () => { const i = atual(); cont.textContent = (i + 1) + ' / ' + N; pts.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); raiz.querySelector('#b-ant').disabled = i === 0; raiz.querySelector('#b-prox').disabled = i === N - 1; };
+  faixa.addEventListener('scroll', () => { clearTimeout(faixa.__t); faixa.__t = setTimeout(marca, 40); }, { passive: true });
+  raiz.querySelector('#b-ant').addEventListener('click', () => ir(atual() - 1));
+  raiz.querySelector('#b-prox').addEventListener('click', () => ir(atual() + 1));
+  pts.forEach((b) => b.addEventListener('click', () => ir(+b.dataset.i)));
+  faixa.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual() - 1); } });
+  window.addEventListener('resize', () => { faixa.scrollLeft = atual() * faixa.clientWidth; });
+  const z = raiz.querySelector('#b-zoom'), zi = raiz.querySelector('#b-zoom-img');
+  faixa.addEventListener('click', (e) => { const im = e.target.closest('img'); if (!im) return; zi.src = im.src; zi.alt = im.alt; z.showModal(); });
+  raiz.querySelector('#b-zoom-x').addEventListener('click', () => z.close());
+  z.addEventListener('click', (e) => { if (e.target === z) z.close(); });
+  marca();
+}
