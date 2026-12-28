@@ -90,6 +90,7 @@ button, input, select, textarea { font: inherit; }
 .e-graf { background: var(--field); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; margin: 12px 0; }
 .e-ex { background: var(--field); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; color: var(--muted); } .e-ex span { font-size: var(--fs-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-ink); }
 .e-escada li code { white-space: nowrap; }
+.e-lista-s { margin: 6px 0 8px; padding-left: 20px; font-weight: 400; line-height: 1.5; }
 .e-termo small { color: var(--muted); }
 .grupo button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .tema-linha { display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--muted); font-size: var(--fs-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
@@ -858,6 +859,7 @@ $('g-escola').addEventListener('click', () => abaInterna('escola'));
 const ESCOLINHA = [
   { id: 'setups', rotulo: '24 setups de entrada', montar: () => montarSetups($('escola-conteudo')) },
   { id: 'caderno', rotulo: 'Caderno de Trade', montar: () => montarCaderno($('escola-conteudo')) },
+  { id: 'rotina', rotulo: 'Rotina 9h–9h15', montar: () => montarRotina($('escola-conteudo')) },
 ];
 let escolaAtual = ESCOLINHA[0].id, escolaMontada = null;
 function abrirEscola(id) {

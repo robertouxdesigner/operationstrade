@@ -168,3 +168,48 @@ function montarCaderno(raiz) {
   const filtra = () => { const q = norm($('g-busca').value.trim()); let n = 0; gl.querySelectorAll('.e-termo').forEach((e) => { const ok = !q || e.dataset.q.includes(q); e.hidden = !ok; if (ok) n++; }); $('g-cont').textContent = n + ' de ' + TERMOS.length + ' termos'; };
   $('g-busca').addEventListener('input', filtra); filtra(); calc();
 }
+
+/* ---------- Rotina das 9h às 9h15 ---------- */
+function montarRotina(raiz) {
+  const CEN = [
+    ['Cenário 1 · Compra forte', 'buy', 'Dinheiro entrando.', ['WIN acima da abertura e fazendo topo', 'WDO abaixo da abertura e fazendo fundo', 'DI abaixo do ajuste de ontem'], 'Se o WIN corrigir e voltar a subir, é compra a favor do fluxo. Não vende contra isso.'],
+    ['Cenário 2 · Venda forte', 'sell', 'Dinheiro saindo.', ['WIN abaixo da abertura', 'WDO acima da abertura', 'DI acima do ajuste'], 'Se o WIN subir um pouco, é só repique para vender de novo. Não compra achando que está barato.'],
+  ];
+  raiz.innerHTML = `
+    <section class="card dark"><p class="label">Escolinha</p><h2 class="e-tit">Rotina das 9h às 9h15</h2>
+      <p class="e-txt">Três gráficos, uma pergunta para cada um: <b>está acima ou abaixo da abertura?</b> Não importa o número exato, só a direção.</p></section>
+    <section class="card"><h2 class="h">Passo a passo</h2>
+      <ol class="e-passos e-bloco"><li><b>Abra os 3 gráficos no 5 minutos</b> WIN1!, WDO1! e DI1F2029 (confira na plataforma qual é o contrato de DI vigente).</li><li><b>Responda só isto, para cada um</b> Está acima ou abaixo da abertura? (No DI, compare com o ajuste de ontem.)</li><li><b>Junte as três respostas</b> Elas dizem se há fluxo a favor, contra ou se há divergência.</li></ol>
+      <div class="e-res" style="margin-top:12px"><div><span>WIN1!</span><b>índice</b></div><div><span>WDO1!</span><b>dólar</b></div><div><span>DI1F2029</span><b>juros</b></div></div></section>
+    <section class="card"><h2 class="h">Como ler</h2>
+      ${CEN.map((c) => `<div class="cdecisao ${c[1]}" style="text-align:left;margin-bottom:12px"><b>${c[0]}</b> · ${c[2]}<ul class="e-lista-s">${c[3].map((x) => `<li>${x}</li>`).join('')}</ul><span style="font-weight:400">${c[4]}</span></div>`).join('')}
+      <div class="cdecisao" style="text-align:left"><b>Cenário 3 · Divergência (o mais importante)</b>
+        <ul class="e-lista-s"><li>WIN subindo</li><li>Mas WDO também subindo</li><li>E DI também subindo</li></ul>
+        <span style="font-weight:400">Aí você não compra. O WIN está subindo sozinho, sem ajuda do dólar e dos juros. Geralmente ele devolve tudo depois das 10h.<br><br>O contrário também vale: WIN caindo, mas WDO caindo e DI caindo. Não vende no fundo: a queda está sem força.</span></div></section>
+    <section class="card"><h2 class="h">Exemplos reais de leitura às 9h10</h2>
+      <h3 class="e-sub">Exemplo A</h3><div class="e-res"><div><span>WIN</span><b class="num">+800 pontos</b></div><div><span>WDO</span><b class="num">+25 pontos</b></div><div><span>DI29</span><b class="num">+0,04%</b></div></div>
+      <p class="e-lembrar"><b>Leitura</b> WIN positivo, mas dólar e juros contra. Isso não é alta saudável. É armadilha para comprador atrasado.</p>
+      <h3 class="e-sub">Exemplo B</h3><div class="e-res"><div><span>WIN</span><b class="num">+800 pontos</b></div><div><span>WDO</span><b class="num">−20 pontos</b></div><div><span>DI29</span><b class="num">−0,05%</b></div></div>
+      <p class="e-lembrar"><b>Leitura</b> Os três alinhados para compra. Aí sim, procure entrada comprada na correção.</p></section>
+    <section class="card"><h2 class="h">Teste a sua leitura</h2><p class="label">Marque o que cada gráfico mostra agora e a operação que você pensa em fazer.</p>
+      <div class="seg" style="margin:10px 0"><label><input type="radio" name="r-op" value="1" checked><span>Quero comprar</span></label><label><input type="radio" name="r-op" value="-1"><span>Quero vender</span></label></div>
+      ${[['r-win', 'WIN', 'acima da abertura', 'abaixo da abertura'], ['r-wdo', 'WDO (dólar)', 'acima da abertura', 'abaixo da abertura'], ['r-di', 'DI (juros)', 'acima do ajuste', 'abaixo do ajuste']].map((g) => `<div class="cind"><b>${g[1]}</b><div class="cseg" style="grid-template-columns:1fr 1fr" role="group" aria-label="${g[1]}"><button type="button" data-g="${g[0]}" data-v="1" aria-pressed="false">${g[2]}</button><button type="button" data-g="${g[0]}" data-v="-1" aria-pressed="false">${g[3]}</button></div></div>`).join('')}
+      <p class="cdecisao" id="r-out" aria-live="polite" style="margin-top:12px">Marque os três gráficos.</p></section>`;
+  const est = { 'r-win': 0, 'r-wdo': 0, 'r-di': 0 }, out = raiz.querySelector('#r-out');
+  const avalia = () => {
+    const op = +raiz.querySelector('input[name=r-op]:checked').value;
+    if (!est['r-win'] || !est['r-wdo'] || !est['r-di']) { out.className = 'cdecisao'; out.textContent = 'Marque os três gráficos.'; return; }
+    /* a favor da compra: WIN acima, WDO abaixo, DI abaixo */
+    const favor = [est['r-win'], -est['r-wdo'], -est['r-di']].map((v) => v * op);
+    const contra = favor.filter((v) => v < 0).length;
+    const div = est['r-win'] === est['r-wdo'] && est['r-win'] === est['r-di'];
+    let cls = 'cdecisao', txt;
+    if (div) txt = est['r-win'] > 0 ? 'Divergência: o WIN sobe sozinho, sem ajuda do dólar e dos juros. Não compra. Geralmente ele devolve tudo depois das 10h.' : 'Divergência: o WIN cai, mas dólar e juros também caem. Não vende no fundo: a queda está sem força.';
+    else if (contra >= 2) txt = contra + ' dos 3 estão contra a sua operação. Não entra. Espera.';
+    else if (contra === 0) { cls += op > 0 ? ' buy' : ' sell'; txt = 'Os três alinhados a favor. Procure entrada ' + (op > 0 ? 'comprada na correção' : 'vendida no repique') + ', a favor do fluxo.'; }
+    else txt = 'Só 1 dos 3 está contra. Pode procurar a entrada, com cautela e gatilho no preço.';
+    out.className = cls; out.textContent = txt;
+  };
+  raiz.addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; est[b.dataset.g] = +b.dataset.v; raiz.querySelectorAll(`button[data-g="${b.dataset.g}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); avalia(); });
+  raiz.querySelectorAll('input[name=r-op]').forEach((i) => i.addEventListener('change', avalia));
+}
