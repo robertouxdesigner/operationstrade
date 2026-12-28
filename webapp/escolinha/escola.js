@@ -213,3 +213,91 @@ function montarRotina(raiz) {
   raiz.addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; est[b.dataset.g] = +b.dataset.v; raiz.querySelectorAll(`button[data-g="${b.dataset.g}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); avalia(); });
   raiz.querySelectorAll('input[name=r-op]').forEach((i) => i.addEventListener('change', avalia));
 }
+
+function montarEscadinha(raiz) {
+  /* cena: dir=1 alta (compra no pullback) | dir=-1 baixa (venda no repique) */
+  const cena = (dir) => {
+    const base = [[10, 185], [45, 160], [75, 152], [100, 120], [140, 112], [165, 90], [195, 72], [225, 80], [260, 45], [305, 28]];
+    const bx = base.map((p) => [14 + (p[0] - 10) * 0.84, p[1]]);
+    const Y = (y) => (dir > 0 ? y : 210 - y);
+    const ruido = (i) => (((i * 37 + 11) % 13) / 13 - 0.5);
+    const N = 29, vel = [];
+    let ant = bx[0][1];
+    for (let i = 0; i < N; i++) {
+      const x = 14 + i * 8.7;
+      let k = 0; while (k < bx.length - 2 && x > bx[k + 1][0]) k++;
+      const t = Math.min(1, Math.max(0, (x - bx[k][0]) / (bx[k + 1][0] - bx[k][0])));
+      const alvo = bx[k][1] + (bx[k + 1][1] - bx[k][1]) * t + ruido(i) * 9;
+      const o = ant, c = alvo;
+      const h = Math.min(o, c) - (2 + Math.abs(ruido(i + 5)) * 7), l = Math.max(o, c) + (2 + Math.abs(ruido(i + 9)) * 7);
+      vel.push([x, o, h, l, c]); ant = c;
+    }
+    const vela = (v) => { const [x, o, h, l, c] = v.map((n, j) => (j ? Y(n) : n)); const sobe = c < o, topo = Math.min(o, c), alt = Math.max(Math.abs(c - o), 2.5);
+      return `<line x1="${x}" x2="${x}" y1="${h}" y2="${l}" stroke="var(--ink)" stroke-width="1.2"/><rect x="${x - 3}" y="${topo}" width="6" height="${alt}" rx="1" fill="${sobe ? 'var(--accent)' : 'var(--dark)'}" stroke="var(--ink)" stroke-width="1"/>`; };
+    const niv = [[72, 1, '#2f7d0b'], [112, 2, '#7a4fd0'], [152, 3, '#d9822b']];
+    const nome = dir > 0 ? 'Compra' : 'Venda';
+    const toques = [[195, 72, 'pullback'], [140, 112, 'pullback'], [75, 152, 'pullback']].map((t) => [14 + (t[0] - 10) * 0.84, t[1]]);
+    const tx = dir > 0 ? 'Pullback' : 'Repique';
+    return `<svg viewBox="0 0 340 214" role="img" aria-label="${dir > 0 ? 'Tendência de alta em velas com três compras escalonadas nos pullbacks' : 'Tendência de baixa em velas com três vendas escalonadas nos repiques'}" style="width:100%;height:auto;display:block">
+      ${niv.map((n) => `<line x1="8" x2="266" y1="${Y(n[0])}" y2="${Y(n[0])}" stroke="${n[2]}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="270" y="${Y(n[0]) - 1}" font-size="11" font-weight="700" fill="${n[2]}">${nome} ${n[1]}</text><text x="270" y="${Y(n[0]) + 11}" font-size="9.5" fill="var(--muted)">alvo ${dir > 0 ? '+' : '−'}100</text>`).join('')}
+      ${vel.map(vela).join('')}
+      ${toques.map((t) => `<circle cx="${t[0]}" cy="${Y(t[1])}" r="9" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="3 2"/>`).join('')}
+      <text x="${toques[0][0] - 12}" y="${Y(toques[0][1]) + (dir > 0 ? -14 : 22)}" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="middle">${tx}</text>
+      <text x="12" y="${dir > 0 ? 14 : 208}" font-size="11" font-weight="700" fill="var(--ink)">${dir > 0 ? 'Alta: compra no recuo' : 'Baixa: venda na subidinha'}</text>
+    </svg>`;
+  };
+  raiz.innerHTML = `
+    <section class="card dark"><p class="label">Escolinha</p><h2 class="e-tit">Escadinha de ordens no WIN</h2>
+      <p class="e-txt">Identificou a tendência? <b>Você não persegue o preço.</b> Arma a escadinha e espera ele vir até você: 3 ordens escalonadas, cada uma buscando só 100 pontos, sempre a favor da tendência.</p></section>
+    <section class="card"><h2 class="h">1 · O trio decide o lado</h2>
+      <p class="e-txt2">O WIN sozinho engana. Antes de armar, confirme com o <b>dólar (WDO)</b> e os <b>juros (DI)</b>: quando os dois recuam, o dinheiro está entrando na bolsa.</p>
+      <div class="cdecisao buy" style="text-align:left;margin-top:10px"><b>Alta → compra no pullback</b><br><span style="font-weight:400">WIN ↑ · WDO ↓ · DI ↓</span></div>
+      <div class="cdecisao sell" style="text-align:left;margin-top:8px"><b>Baixa → venda no repique</b><br><span style="font-weight:400">WIN ↓ · WDO ↑ · DI ↑</span></div>
+      <p class="e-lembrar"><b>Sem os três alinhados, não há escadinha.</b> É a leitura da aba "Rotina 9h–9h15". O trio é um filtro de fluxo, não um sinal completo.</p></section>
+    <section class="card"><h2 class="h">2 · Tendência de alta: compra no pullback</h2>${cena(1)}
+      <ul class="e-lista-s"><li><b>Compra 1, 2 e 3</b> escalonadas para baixo, 100 a 150 pontos uma da outra.</li><li>Cada uma com <b>OCO de +100 pontos</b> (alvo).</li><li>Pullback = o recuo contra a subida. É ali que você compra, não no topo.</li></ul></section>
+    <section class="card"><h2 class="h">3 · Tendência de baixa: venda no repique</h2>${cena(-1)}
+      <ul class="e-lista-s"><li><b>Venda 1, 2 e 3</b> escalonadas para cima, 100 a 150 pontos uma da outra.</li><li>Cada uma com <b>OCO de −100 pontos</b> (alvo).</li><li>Repique = a subidinha contra a queda. É ali que você vende, não no fundo.</li></ul></section>
+    <section class="card"><h2 class="h">4 · Bateu 100, saiu. Trio alinhado? Repete.</h2>
+      <p class="e-txt2">Não é uma ordem grande buscando 500 pontos. São <b>várias ordens pequenas buscando 100</b>, uma atrás da outra, sempre a favor da tendência. Se continua válida, monte de novo as 3 ordens.</p>
+      <ol class="e-passos e-bloco" style="margin-top:10px"><li><b>Identifique</b> o trio alinhado.</li><li><b>Arme</b> as 3 ordens escalonadas com OCO de 100.</li><li><b>Alvo atingido</b> a ordem sai sozinha.</li><li><b>Trio ainda alinhado?</b> Repete. Se virou, vá para a regra de cancelar.</li></ol></section>
+    <section class="card"><h2 class="h">5 · Quando cancelar tudo</h2>
+      <div class="cdecisao sell" style="text-align:left"><b>Se o trio virar, cancele as ordens que não pegaram.</b><br><span style="font-weight:400">Exemplo: você está vendido no repique e o WDO começa a cair forte, com o DI caindo junto. Já não é baixa. Não insiste.</span></div>
+      <p class="e-lembrar"><b>Atenção</b> Neste modo (OCO de 100, sem stop) a perda não tem limite definido: quem decide sair é a leitura do trio. Por isso o tamanho do lote e a regra de cancelar são a sua gestão. Material de estudo, não recomendação.</p></section>
+    <section class="card"><h2 class="h">Simulador da escadinha</h2><p class="label">Calcule os níveis e o que cada alvo paga.</p>
+      <div class="seg" style="margin:10px 0"><label><input type="radio" name="s-dir" value="1" checked><span>Alta (compra)</span></label><label><input type="radio" name="s-dir" value="-1"><span>Baixa (venda)</span></label></div>
+      <div class="fields"><div class="field"><label for="s-p">Preço da ordem 1</label><input id="s-p" type="number" inputmode="numeric" value="131000" step="5"></div>
+        <div class="field"><label for="s-e">Espaço (100–150 pts)</label><input id="s-e" type="number" inputmode="numeric" value="125" step="5" min="100" max="150"></div>
+        <div class="field"><label for="s-c">Contratos</label><input id="s-c" type="number" inputmode="numeric" value="1" min="1"></div></div>
+      <div id="s-out" style="margin-top:12px" aria-live="polite"></div></section>
+    <section class="card"><h2 class="h">Teste: mantém ou cancela?</h2><p class="label">Escolha a tendência que você operava e o que cada gráfico faz agora.</p>
+      <div class="seg" style="margin:10px 0"><label><input type="radio" name="t-op" value="1" checked><span>Eu estava em alta</span></label><label><input type="radio" name="t-op" value="-1"><span>Eu estava em baixa</span></label></div>
+      ${[['t-win', 'WIN'], ['t-wdo', 'WDO (dólar)'], ['t-di', 'DI (juros)']].map((g) => `<div class="cind"><b>${g[1]}</b><div class="cseg" style="grid-template-columns:1fr 1fr" role="group" aria-label="${g[1]}"><button type="button" data-t="${g[0]}" data-v="1" aria-pressed="false">subindo</button><button type="button" data-t="${g[0]}" data-v="-1" aria-pressed="false">caindo</button></div></div>`).join('')}
+      <p class="cdecisao" id="t-out" aria-live="polite" style="margin-top:12px">Marque os três gráficos.</p></section>`;
+
+  const so = raiz.querySelector('#s-out');
+  const sim = () => {
+    const dir = +raiz.querySelector('input[name=s-dir]:checked').value;
+    const p = +raiz.querySelector('#s-p').value, e = Math.min(150, Math.max(100, +raiz.querySelector('#s-e').value || 100)), c = Math.max(1, Math.floor(+raiz.querySelector('#s-c').value || 1));
+    if (!p) { so.innerHTML = ''; return; }
+    const por = 100 * 0.2 * c, custo = 0.5 * c;
+    const l = [0, 1, 2].map((i) => { const ent = p - dir * e * i; return `<tr><td><b>${dir > 0 ? 'Compra' : 'Venda'} ${i + 1}</b></td><td class="num">${pts(ent)}</td><td class="num">${pts(ent + dir * 100)}</td><td class="num">${brl(por - custo)}</td></tr>`; }).join('');
+    so.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="text-align:left"><th>Ordem</th><th>Entrada</th><th>Alvo (OCO)</th><th>Líquido*</th></tr></thead><tbody>${l}</tbody></table></div>
+      <p class="e-lembrar"><b>Se as 3 pegarem o alvo</b> ${brl(3 * (por - custo))} · exposição: ${3 * c} contrato${3 * c > 1 ? 's' : ''} abertos ao mesmo tempo.<br><small>* 100 pts × R$ 0,20 × contratos, menos R$ 0,50 por contrato de custo.</small></p>`;
+  };
+  raiz.querySelectorAll('#s-p,#s-e,#s-c,input[name=s-dir]').forEach((i) => i.addEventListener('input', sim));
+  sim();
+
+  const est = { 't-win': 0, 't-wdo': 0, 't-di': 0 }, to = raiz.querySelector('#t-out');
+  const av = () => {
+    if (!est['t-win'] || !est['t-wdo'] || !est['t-di']) { to.className = 'cdecisao'; to.textContent = 'Marque os três gráficos.'; return; }
+    const op = +raiz.querySelector('input[name=t-op]:checked').value;
+    const ok = [est['t-win'], -est['t-wdo'], -est['t-di']].map((v) => v * op);
+    const contra = ok.filter((v) => v < 0).length;
+    if (contra === 0) { to.className = 'cdecisao ' + (op > 0 ? 'buy' : 'sell'); to.textContent = 'Trio alinhado. Mantém as ordens e, quando bater 100, repete a escadinha.'; }
+    else if (contra === 1) { to.className = 'cdecisao'; to.textContent = 'Só 1 contra: alerta. Não arme novas ordens até o trio realinhar e fique atento às que já estão no mercado.'; }
+    else { to.className = 'cdecisao'; to.textContent = 'O trio virou. Cancela as ordens que não pegaram. Não insiste.'; }
+  };
+  raiz.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-t]'); if (!b) return; est[b.dataset.t] = +b.dataset.v; raiz.querySelectorAll(`button[data-t="${b.dataset.t}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); av(); });
+  raiz.querySelectorAll('input[name=t-op]').forEach((i) => i.addEventListener('change', av));
+}
