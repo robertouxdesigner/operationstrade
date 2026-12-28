@@ -79,7 +79,7 @@ button, input, select, textarea { font: inherit; }
 
 /* Grupo de botões, switch e modo escuro */
 .barra-fixa { position: sticky; top: 0; z-index: 30; margin: 0 -14px 10px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; display: flex; flex-direction: column; gap: 8px; background: rgba(226,231,219,.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.app[data-tema="dark"] .barra-fixa { background: rgba(0,30,54,.92); }
+.app[data-tema="dark"] .barra-fixa { background: rgba(59,71,87,.94); }
 .barra-fixa .cbar { margin: 4px 0; } .barra-fixa .cdecisao { margin: 0; padding: 10px 12px; font-size: .9rem; }
 .barra-fixa [hidden] { display: none; }
 #c-fixo:not([hidden]) { display: flex; flex-direction: column; gap: 8px; }
@@ -139,14 +139,18 @@ button, input, select, textarea { font: inherit; }
 .switch[aria-checked="true"] { background: var(--dot); }
 .switch[aria-checked="true"]::after { transform: translateX(24px); }
 .switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.app[data-tema="dark"] { --surface: rgba(10,52,88,.86); --solid: #0b3a62; --field: #00203a; --ink: #eaf3fb; --muted: #9db8d0; --line: #1d4f7a; --accent-ink: #b6ef7c; --loss: #8fb0cc; --dark: #00172b; --buy: #8fd94a; --sell: #7f9db8;
-  background: linear-gradient(180deg, #002645 0%, #001a30 100%); color: var(--ink); }
+.app[data-tema="dark"] { --surface: rgba(47,57,71,.9); --solid: #2f3947; --field: #232b36; --ink: #eef2f7; --muted: #b4bfcc; --line: #4a586b; --accent-ink: #b6ef7c; --loss: #a7b3c2; --dark: #1a2029; --buy: #8fd94a; --sell: #8d9bae;
+  background: linear-gradient(180deg, #4c5a6d 0%, #3b4757 100%); color: var(--ink); }
 .app[data-tema="dark"] .card { border-color: rgba(255,255,255,.08); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-.app[data-tema="dark"] .nav { background: rgba(0,32,58,.88); border-color: rgba(255,255,255,.1); }
+.app[data-tema="dark"] .nav { background: rgba(35,43,54,.9); border-color: rgba(255,255,255,.1); }
 .app[data-tema="dark"] .field input, .app[data-tema="dark"] .field select { color-scheme: dark; }
 .app[data-tema="dark"] .field input[aria-invalid="true"] { background: var(--field); }
-.app[data-tema="dark"] .switch { background: #1d4f7a; }
+.app[data-tema="dark"] .switch { background: #5f6f84; }
 .app[data-tema="dark"] .switch[aria-checked="true"] { background: var(--dot); }
+/* Fundo da aba Diário: rgb(76, 90, 109) */
+.app[data-aba="diario"] { background: rgb(76, 90, 109); }
+.app[data-aba="diario"] .barra-fixa { background: rgba(76, 90, 109, .94); }
+.app[data-aba="diario"] .tema-linha { color: #e7edf4; }
 /* Calculadora de indicadores */
 .cgauge { position: relative; width: min(280px, 78vw); aspect-ratio: 1; margin: 6px auto; border-radius: 50%; display: grid; place-items: center; }
 .cgauge::before { content: ""; position: absolute; inset: 24px; background: var(--solid); border-radius: 50%; }
@@ -973,6 +977,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tema
 $('sw-tema').addEventListener('click', () => aplicarTema($('sw-tema').getAttribute('aria-checked') !== 'true'));
 function abaInterna(nome) {
   const calc = nome === 'calc', escola = nome === 'escola', diario = nome === 'diario';
+  $('tela-app').dataset.aba = nome;
   $('aba-diario').hidden = !diario; $('aba-calc').hidden = !calc; $('aba-escola').hidden = !escola; $('c-fixo').hidden = !calc;
   $('g-diario').setAttribute('aria-pressed', String(diario)); $('g-calc').setAttribute('aria-pressed', String(calc)); $('g-escola').setAttribute('aria-pressed', String(escola));
   if (escola) abrirEscola(escolaAtual);
